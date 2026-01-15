@@ -11,7 +11,7 @@
     betMode,
   } from '$lib/stores/game';
   import { isLiveStatsOpen } from '$lib/stores/layout';
-  import { username, updateUsername } from '$lib/stores/wallet';
+  import { username, updateUsername, updateRandomUsername } from '$lib/stores/wallet';
   import { BetMode, RiskLevel } from '$lib/types';
   import { flyAndScale } from '$lib/utils/transitions';
   import { Popover, Tooltip } from 'bits-ui';
@@ -21,6 +21,7 @@
   import User from 'phosphor-svelte/lib/User';
   import Check from 'phosphor-svelte/lib/Check';
   import Pencil from 'phosphor-svelte/lib/Pencil';
+  import Shuffle from 'phosphor-svelte/lib/Shuffle';
   import X from 'phosphor-svelte/lib/X';
   import type { FormEventHandler } from 'svelte/elements';
   import { twMerge } from 'tailwind-merge';
@@ -170,14 +171,42 @@
         </button>
       </div>
     {:else}
-      <div class="flex items-center justify-between">
-        <span class="font-semibold text-white">{$username}</span>
-        <button
-          onclick={() => (isEditingUsername = true)}
-          class="rounded p-1 text-blue-300 transition hover:bg-blue-900/50 hover:text-white"
-        >
-          <Pencil class="size-4" />
-        </button>
+      <div class="flex items-center justify-between gap-2">
+        <span class="flex-1 truncate font-semibold text-white">{$username}</span>
+        <Tooltip.Provider delayDuration={0} disableCloseOnTriggerClick>
+          <div class="flex gap-1">
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                onclick={() => updateRandomUsername()}
+                class="rounded p-1.5 text-purple-400 transition hover:bg-purple-900/50 hover:text-purple-300"
+              >
+                <Shuffle class="size-4" weight="bold" />
+              </Tooltip.Trigger>
+              <Tooltip.Content
+                sideOffset={4}
+                class="z-30 rounded-lg border border-blue-700 bg-gradient-to-br from-blue-900 to-blue-950 px-3 py-2 text-xs font-medium text-white shadow-xl"
+              >
+                Generate Random Name
+                <Tooltip.Arrow class="fill-blue-900" />
+              </Tooltip.Content>
+            </Tooltip.Root>
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                onclick={() => (isEditingUsername = true)}
+                class="rounded p-1.5 text-blue-400 transition hover:bg-blue-900/50 hover:text-blue-300"
+              >
+                <Pencil class="size-4" weight="bold" />
+              </Tooltip.Trigger>
+              <Tooltip.Content
+                sideOffset={4}
+                class="z-30 rounded-lg border border-blue-700 bg-gradient-to-br from-blue-900 to-blue-950 px-3 py-2 text-xs font-medium text-white shadow-xl"
+              >
+                Edit Username
+                <Tooltip.Arrow class="fill-blue-900" />
+              </Tooltip.Content>
+            </Tooltip.Root>
+          </div>
+        </Tooltip.Provider>
       </div>
     {/if}
   </div>
@@ -188,7 +217,7 @@
         disabled={autoBetInterval !== null}
         onclick={() => ($betMode = value)}
         class={twMerge(
-          'flex-1 rounded-full py-2 text-sm font-medium text-white transition hover:not-disabled:bg-blue-700/50 active:not-disabled:bg-blue-600/50 disabled:cursor-not-allowed disabled:opacity-50',
+          'hover:not-disabled:bg-blue-700/50 active:not-disabled:bg-blue-600/50 flex-1 rounded-full py-2 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50',
           $betMode === value && 'bg-blue-600/70 shadow-lg shadow-blue-600/20',
         )}
       >
@@ -211,19 +240,19 @@
           step="0.01"
           inputmode="decimal"
           class={twMerge(
-            'w-full rounded-l-md border-2 border-blue-800/50 bg-blue-950/60 py-2 pr-2 pl-7 text-sm text-white transition-colors hover:cursor-pointer hover:not-disabled:border-blue-500 focus:border-blue-500 focus:outline-hidden  disabled:cursor-not-allowed disabled:opacity-50',
+            'hover:not-disabled:border-blue-500 focus:outline-hidden w-full rounded-l-md border-2 border-blue-800/50 bg-blue-950/60 py-2 pl-7 pr-2 text-sm text-white transition-colors hover:cursor-pointer focus:border-blue-500  disabled:cursor-not-allowed disabled:opacity-50',
             (isBetAmountNegative || isBetExceedBalance) &&
-              'border-red-500 hover:not-disabled:border-red-400 focus:border-red-400',
+              'hover:not-disabled:border-red-400 border-red-500 focus:border-red-400',
           )}
         />
-        <div class="absolute top-2 left-3 text-blue-400 select-none" aria-hidden="true">$</div>
+        <div class="absolute left-3 top-2 select-none text-blue-400" aria-hidden="true">$</div>
       </div>
       <button
         disabled={autoBetInterval !== null}
         onclick={() => {
           $betAmount = parseFloat(($betAmount / 2).toFixed(2));
         }}
-        class="touch-manipulation bg-blue-800/60 px-4 font-bold text-white diagonal-fractions transition-colors hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+        class="hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 touch-manipulation bg-blue-800/60 px-4 font-bold diagonal-fractions text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
       >
         1/2
       </button>
@@ -232,7 +261,7 @@
         onclick={() => {
           $betAmount = parseFloat(($betAmount * 2).toFixed(2));
         }}
-        class="relative touch-manipulation rounded-r-md bg-blue-800/60 px-4 text-sm font-bold text-white transition-colors after:absolute after:left-0 after:inline-block after:h-1/2 after:w-[2px] after:bg-blue-950 after:content-[''] hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+        class="hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 relative touch-manipulation rounded-r-md bg-blue-800/60 px-4 text-sm font-bold text-white transition-colors after:absolute after:left-0 after:inline-block after:h-1/2 after:w-[2px] after:bg-blue-950 after:content-[''] disabled:cursor-not-allowed disabled:opacity-50"
       >
         2×
       </button>
@@ -292,12 +321,12 @@
           min="0"
           inputmode="numeric"
           class={twMerge(
-            'w-full rounded-md border-2 border-blue-800/50 bg-blue-950/60 py-2 pr-8 pl-3 text-sm text-white transition-colors hover:cursor-pointer hover:not-disabled:border-blue-500 focus:border-blue-500 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
+            'hover:not-disabled:border-blue-500 focus:outline-hidden w-full rounded-md border-2 border-blue-800/50 bg-blue-950/60 py-2 pl-3 pr-8 text-sm text-white transition-colors hover:cursor-pointer focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50',
             isAutoBetInputNegative && 'border-red-500 hover:border-red-400 focus:border-red-400',
           )}
         />
         {#if autoBetInput === 0}
-          <Infinity class="absolute top-3 right-3 size-4 text-blue-400" weight="bold" />
+          <Infinity class="absolute right-3 top-3 size-4 text-blue-400" weight="bold" />
         {/if}
       </div>
       {#if isAutoBetInputNegative}

@@ -12,7 +12,20 @@ const generateUserId = (): string => {
 };
 
 const generateDefaultUsername = (): string => {
-  return 'Player' + Math.floor(Math.random() * 10000);
+  const adjectives = [
+    'Swift', 'Lucky', 'Brave', 'Mighty', 'Golden', 'Silver', 'Quick', 'Bold',
+    'Clever', 'Noble', 'Epic', 'Stellar', 'Cosmic', 'Royal', 'Shadow', 'Crystal',
+    'Thunder', 'Mystic', 'Frost', 'Flame'
+  ];
+  const nouns = [
+    'Dragon', 'Phoenix', 'Tiger', 'Eagle', 'Wolf', 'Lion', 'Falcon', 'Bear',
+    'Ninja', 'Knight', 'Wizard', 'Hunter', 'Warrior', 'Champion', 'Master', 'Legend',
+    'Hero', 'Ace', 'Pro', 'Star'
+  ];
+  const adjective = adjectives[Math.floor(Math.random() * adjectives.length)];
+  const noun = nouns[Math.floor(Math.random() * nouns.length)];
+  const number = Math.floor(Math.random() * 100);
+  return `${adjective}${noun}${number}`;
 };
 
 export const initializeUserId = () => {
@@ -41,4 +54,10 @@ export const updateUsername = (newUsername: string) => {
     localStorage.setItem('plinko_username', trimmedUsername);
     username.set(trimmedUsername);
   }
+};
+
+export const updateRandomUsername = () => {
+  const randomUsername = generateDefaultUsername();
+  localStorage.setItem('plinko_username', randomUsername);
+  username.set(randomUsername);
 };
