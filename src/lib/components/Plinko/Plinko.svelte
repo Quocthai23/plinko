@@ -62,14 +62,14 @@
       onmouseup={handleCanvasMouseUp}
     >
       {#if $plinkoEngine === null}
-        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
           <CircleNotch class="size-20 animate-spin text-slate-600" weight="bold" />
         </div>
       {/if}
 
       {#if $betMode === BetMode.MANUAL && !hasInteracted}
         <div
-          class="pointer-events-none absolute left-1/2 top-24 z-10 -translate-x-1/2 animate-bounce"
+          class="pointer-events-none absolute top-24 left-1/2 z-10 -translate-x-1/2 animate-bounce"
         >
           <div
             class="flex items-center gap-2 rounded-full border-2 border-blue-400/50 bg-blue-900/90 px-4 py-2 shadow-lg shadow-blue-900/50 backdrop-blur-sm"
@@ -85,7 +85,7 @@
     </div>
     <BinsRow />
   </div>
-  <div class="absolute right-[5%] top-1/2 -translate-y-1/2">
+  <div class="absolute top-1/2 right-[5%] -translate-y-1/2">
     <LastWins />
   </div>
 </div>

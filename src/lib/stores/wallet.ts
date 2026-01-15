@@ -13,14 +13,48 @@ const generateUserId = (): string => {
 
 const generateDefaultUsername = (): string => {
   const adjectives = [
-    'Swift', 'Lucky', 'Brave', 'Mighty', 'Golden', 'Silver', 'Quick', 'Bold',
-    'Clever', 'Noble', 'Epic', 'Stellar', 'Cosmic', 'Royal', 'Shadow', 'Crystal',
-    'Thunder', 'Mystic', 'Frost', 'Flame'
+    'Swift',
+    'Lucky',
+    'Brave',
+    'Mighty',
+    'Golden',
+    'Silver',
+    'Quick',
+    'Bold',
+    'Clever',
+    'Noble',
+    'Epic',
+    'Stellar',
+    'Cosmic',
+    'Royal',
+    'Shadow',
+    'Crystal',
+    'Thunder',
+    'Mystic',
+    'Frost',
+    'Flame',
   ];
   const nouns = [
-    'Dragon', 'Phoenix', 'Tiger', 'Eagle', 'Wolf', 'Lion', 'Falcon', 'Bear',
-    'Ninja', 'Knight', 'Wizard', 'Hunter', 'Warrior', 'Champion', 'Master', 'Legend',
-    'Hero', 'Ace', 'Pro', 'Star'
+    'Dragon',
+    'Phoenix',
+    'Tiger',
+    'Eagle',
+    'Wolf',
+    'Lion',
+    'Falcon',
+    'Bear',
+    'Ninja',
+    'Knight',
+    'Wizard',
+    'Hunter',
+    'Warrior',
+    'Champion',
+    'Master',
+    'Legend',
+    'Hero',
+    'Ace',
+    'Pro',
+    'Star',
   ];
   const adjective = adjectives[Math.floor(Math.random() * adjectives.length)];
   const noun = nouns[Math.floor(Math.random() * nouns.length)];
