@@ -1,93 +1,127 @@
-# Plinko
+<div align="center">
+  <img src="./static/android-chrome-192x192.png" width="100" height="100" alt="Logo">
+  <h1>plinko-game</h1>
+  <p>A fun, free-to-play web Plinko game with username leaderboard</p>
+  <p>Play now 👉 <a href="https://plinko-web-game.netlify.app/" target="_blank" rel="noreferrer">https://plinko-web-game.netlify.app/</a></p>
+  <img src="./screenshots/desktop-1.jpg" width="800">
+</div>
 
+## About
 
+Plinko is a classic game where you drop a ball into a multi-row pin pyramid. The ball bounces randomly as it falls until it reaches the payout bins at the bottom, determining your prize.
 
-## Getting started
+This project is built using [Svelte 5](https://svelte.dev/), [SvelteKit](https://kit.svelte.dev/), [Tailwind CSS](https://tailwindcss.com/), and [Matter.js](https://github.com/liabru/matter-js) for realistic physics simulation.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Features
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- 🎮 **Interactive Gameplay** - Click or hold the canvas to drop balls in Manual mode
+- 🤖 **Auto Mode** - Set up automatic betting with customizable bet counts
+- 🏆 **Leaderboard** - Compete with other players and track top performers
+- 👤 **Custom Username** - Set your display name for the leaderboard
+- 🎯 **Risk Levels** - Choose Low, Medium, or High risk for different payout distributions
+- 📊 **Live Stats** - Real-time statistics of your game performance
+- 💰 **Free to Play** - No real money, add virtual currency anytime
+- 📱 **Responsive Design** - Works on desktop and mobile devices
 
-## Add your files
+## How to Play
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+1. **Set Your Username** - Click the pencil icon in the sidebar to customize your display name
+2. **Add Balance** - Click the "Buy" button to add $1000 to your balance
+3. **Choose Settings**:
+   - Select Manual or Auto mode
+   - Set your bet amount
+   - Choose risk level (Low/Medium/High)
+   - Select number of rows (8-16)
+4. **Drop Balls**:
+   - **Manual Mode**: Click or hold on the Plinko board to drop balls
+   - **Auto Mode**: Click "Start Autobet" and set how many bets to place
+5. **Watch & Win** - The ball bounces through the pegs and lands in a multiplier bin
+6. **Check Leaderboard** - See your ranking based on total profit
 
+## Game Mechanics
+
+- Each ball dropped costs your bet amount
+- The ball's final position determines your payout multiplier
+- Higher risk levels offer bigger payouts but lower probability
+- More rows provide more payout bins with varied multipliers
+- Your profits contribute to your leaderboard ranking
+
+## Development
+
+### Getting Started
+
+> [!NOTE]
+> Requires Node.js 20 or later.
+
+1. Install [pnpm](https://pnpm.io/installation) version 9 or later
+2. Clone this repository
+3. Install dependencies
+
+   ```bash
+   pnpm install
+   ```
+
+4. Start the development server
+
+   ```bash
+   pnpm dev
+   ```
+
+5. Open [http://localhost:5173](http://localhost:5173) in your browser
+
+### Building for Production
+
+The entire site is statically generated using [@sveltejs/adapter-static](https://github.com/sveltejs/kit/tree/main/packages/adapter-static).
+
+1. Generate a static build
+
+   ```bash
+   pnpm build
+   ```
+
+2. Preview the build site
+
+   ```bash
+   pnpm preview
+   ```
+
+### Testing
+
+For unit tests, run:
+
+```bash
+pnpm test:unit
 ```
-cd existing_repo
-git remote add origin http://gitlab.clabstech.com/trustcore/plinko.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
+For end-to-end tests powered by [Playwright](https://playwright.dev/):
 
-- [ ] [Set up project integrations](http://gitlab.clabstech.com/trustcore/plinko/-/settings/integrations)
+1. Build for production
 
-## Collaborate with your team
+   ```bash
+   pnpm build
+   ```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+2. Run the tests
 
-## Test and Deploy
+   ```bash
+   # Run in UI mode (recommended when writing tests)
+   pnpm test:e2e:ui
 
-Use the built-in continuous integration in GitLab.
+   # Alternatively, run in headless mode
+   pnpm test:e2e
+   ```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Technical Details
 
-***
+### Physics Engine
 
-# Editing this README
+This project uses [Matter.js](https://github.com/liabru/matter-js) for physics simulation. The ball's trajectory is determined by realistic physics, making each drop unique and unpredictable. The outcome is calculated client-side as the ball falls, rather than predetermined server-side.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Data Storage
 
-## Suggestions for a good README
+- **User ID**: Automatically generated unique identifier stored in `localStorage`
+- **Username**: Customizable display name stored in `localStorage`
+- **Balance**: Game balance persisted in `localStorage`
+- **Leaderboard**: Tracks top 10 players by total profit across all games
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
 
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
