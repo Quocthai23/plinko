@@ -28,6 +28,14 @@ export const betAmount = writable<number>(1);
 
 export const betAmountOfExistingBalls = writable<BetAmountOfExistingBalls>({});
 
+/**
+ * Derived store that tracks if there are any balls currently dropping.
+ * Used to prevent actions (like tab switching) while balls are in flight.
+ */
+export const hasActiveBalls = derived(betAmountOfExistingBalls, ($betAmountOfExistingBalls) => {
+  return Object.keys($betAmountOfExistingBalls).length > 0;
+});
+
 export const rowCount = writable<RowCount>(16);
 
 export const riskLevel = writable<RiskLevel>(RiskLevel.MEDIUM);
