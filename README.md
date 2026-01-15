@@ -2,8 +2,6 @@
   <img src="./static/android-chrome-192x192.png" width="100" height="100" alt="Logo">
   <h1>plinko-game</h1>
   <p>A fun, free-to-play web Plinko game with username leaderboard</p>
-  <p>Play now 👉 <a href="https://plinko-web-game.netlify.app/" target="_blank" rel="noreferrer">https://plinko-web-game.netlify.app/</a></p>
-  <img src="./screenshots/desktop-1.jpg" width="800">
 </div>
 
 ## About
@@ -68,22 +66,6 @@ This project is built using [Svelte 5](https://svelte.dev/), [SvelteKit](https:/
    ```
 
 5. Open [http://localhost:5173](http://localhost:5173) in your browser
-
-### Building for Production
-
-The entire site is statically generated using [@sveltejs/adapter-static](https://github.com/sveltejs/kit/tree/main/packages/adapter-static).
-
-1. Generate a static build
-
-   ```bash
-   pnpm build
-   ```
-
-2. Preview the build site
-
-   ```bash
-   pnpm preview
-   ```
 
 ### Testing
 
