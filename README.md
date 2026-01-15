@@ -105,5 +105,3 @@ This project uses [Matter.js](https://github.com/liabru/matter-js) for physics s
 - **Username**: Customizable display name stored in `localStorage`
 - **Balance**: Game balance persisted in `localStorage`
 - **Leaderboard**: Tracks top 10 players by total profit across all games
-
-

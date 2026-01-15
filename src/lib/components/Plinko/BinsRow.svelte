@@ -2,6 +2,7 @@
   import { binColorsByRowCount, binPayouts } from '$lib/constants/game';
   import { plinkoEngine, riskLevel, rowCount, winRecords } from '$lib/stores/game';
   import { isAnimationOn } from '$lib/stores/settings';
+  import { onDestroy } from 'svelte';
   import type { Action } from 'svelte/action';
 
   /**
@@ -10,11 +11,15 @@
   let binAnimations: Animation[] = $state([]);
 
   // NOTE: Not using $effect because it'll play animation if we toggle on animation in settings
-  winRecords.subscribe((value) => {
+  const unsubscribe = winRecords.subscribe((value) => {
     if (value.length) {
       const lastWinBinIndex = value[value.length - 1].binIndex;
       playAnimation(lastWinBinIndex);
     }
+  });
+
+  onDestroy(() => {
+    unsubscribe();
   });
 
   const initAnimation: Action<HTMLDivElement> = (node) => {
@@ -39,6 +44,11 @@
     }
 
     const animation = binAnimations[binIndex];
+
+    // Guard against undefined animation (can happen during tab switching)
+    if (!animation) {
+      return;
+    }
 
     // Always reset animation before playing. Safari has a weird behavior where
     // the animation will not play the second time if it's not cancelled.

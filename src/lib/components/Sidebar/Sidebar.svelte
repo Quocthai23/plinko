@@ -11,7 +11,7 @@
     betMode,
   } from '$lib/stores/game';
   import { isLiveStatsOpen } from '$lib/stores/layout';
-  import { username, updateUsername } from '$lib/stores/wallet';
+  import { username, updateUsername, updateRandomUsername } from '$lib/stores/wallet';
   import { BetMode, RiskLevel } from '$lib/types';
   import { flyAndScale } from '$lib/utils/transitions';
   import { Popover, Tooltip } from 'bits-ui';
@@ -21,6 +21,7 @@
   import User from 'phosphor-svelte/lib/User';
   import Check from 'phosphor-svelte/lib/Check';
   import Pencil from 'phosphor-svelte/lib/Pencil';
+  import Shuffle from 'phosphor-svelte/lib/Shuffle';
   import X from 'phosphor-svelte/lib/X';
   import type { FormEventHandler } from 'svelte/elements';
   import { twMerge } from 'tailwind-merge';
@@ -170,14 +171,42 @@
         </button>
       </div>
     {:else}
-      <div class="flex items-center justify-between">
-        <span class="font-semibold text-white">{$username}</span>
-        <button
-          onclick={() => (isEditingUsername = true)}
-          class="rounded p-1 text-blue-300 transition hover:bg-blue-900/50 hover:text-white"
-        >
-          <Pencil class="size-4" />
-        </button>
+      <div class="flex items-center justify-between gap-2">
+        <span class="flex-1 truncate font-semibold text-white">{$username}</span>
+        <Tooltip.Provider delayDuration={0} disableCloseOnTriggerClick>
+          <div class="flex gap-1">
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                onclick={() => updateRandomUsername()}
+                class="rounded p-1.5 text-purple-400 transition hover:bg-purple-900/50 hover:text-purple-300"
+              >
+                <Shuffle class="size-4" weight="bold" />
+              </Tooltip.Trigger>
+              <Tooltip.Content
+                sideOffset={4}
+                class="z-30 rounded-lg border border-blue-700 bg-gradient-to-br from-blue-900 to-blue-950 px-3 py-2 text-xs font-medium text-white shadow-xl"
+              >
+                Generate Random Name
+                <Tooltip.Arrow class="fill-blue-900" />
+              </Tooltip.Content>
+            </Tooltip.Root>
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                onclick={() => (isEditingUsername = true)}
+                class="rounded p-1.5 text-blue-400 transition hover:bg-blue-900/50 hover:text-blue-300"
+              >
+                <Pencil class="size-4" weight="bold" />
+              </Tooltip.Trigger>
+              <Tooltip.Content
+                sideOffset={4}
+                class="z-30 rounded-lg border border-blue-700 bg-gradient-to-br from-blue-900 to-blue-950 px-3 py-2 text-xs font-medium text-white shadow-xl"
+              >
+                Edit Username
+                <Tooltip.Arrow class="fill-blue-900" />
+              </Tooltip.Content>
+            </Tooltip.Root>
+          </div>
+        </Tooltip.Provider>
       </div>
     {/if}
   </div>
