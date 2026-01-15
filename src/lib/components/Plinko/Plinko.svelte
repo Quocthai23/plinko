@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { plinkoEngine, betMode } from '$lib/stores/game';
+  import { plinkoEngine, betMode, betAmount, balance } from '$lib/stores/game';
   import { BetMode } from '$lib/types';
   import CircleNotch from 'phosphor-svelte/lib/CircleNotch';
   import HandTap from 'phosphor-svelte/lib/HandTap';
@@ -11,6 +11,7 @@
   const { WIDTH, HEIGHT } = PlinkoEngine;
   let intervalID: number;
   let hasInteracted = $state(false);
+  let isBetExceedBalance = $derived($betAmount > $balance);
 
   const initPlinko: Action<HTMLCanvasElement> = (node) => {
     $plinkoEngine = new PlinkoEngine(node);
@@ -24,6 +25,9 @@
   };
 
   function handleBetClick() {
+    if ($betMode === BetMode.MANUAL && isBetExceedBalance) {
+      return;
+    }
     hasInteracted = true;
     $plinkoEngine?.dropBall();
   }
@@ -31,6 +35,9 @@
   function handleCanvasMouseDown(event: MouseEvent) {
     // Prevent canvas dragging
     event.preventDefault();
+    if (isBetExceedBalance) {
+      return;
+    }
     hasInteracted = true;
     intervalID = window.setInterval(() => {
       handleBetClick();
