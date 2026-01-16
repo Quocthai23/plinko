@@ -6,6 +6,7 @@
   import TelegramLogo from 'phosphor-svelte/lib/TelegramLogo';
   import BookOpen from 'phosphor-svelte/lib/BookOpen';
   import TwitterLogo from 'phosphor-svelte/lib/TwitterLogo';
+  import { onDestroy } from 'svelte';
 
   interface Task {
     id: string;
@@ -14,6 +15,7 @@
     reward: number;
     icon: ComponentType;
     link: string;
+    verifying?: boolean;
     completed: boolean;
   }
 
@@ -25,6 +27,7 @@
       reward: 100,
       icon: GlobeHemisphereWest,
       link: 'https://example.com',
+      verifying: false,
       completed: false,
     },
     {
@@ -34,6 +37,7 @@
       reward: 150,
       icon: TelegramLogo,
       link: 'https://t.me/example',
+      verifying: false,
       completed: false,
     },
     {
@@ -43,6 +47,7 @@
       reward: 100,
       icon: TwitterLogo,
       link: 'https://twitter.com/example',
+      verifying: false,
       completed: false,
     },
     {
@@ -52,9 +57,12 @@
       reward: 50,
       icon: BookOpen,
       link: 'https://example.com/docs',
+      verifying: false,
       completed: false,
     },
   ]);
+
+  let completeTaskTimeoutId: NodeJS.Timeout | null = null;
 
   const loadCompletedTasks = () => {
     const stored = localStorage.getItem('plinko_completed_tasks');
@@ -81,14 +89,22 @@
       // Open link in new tab
       window.open(task.link, '_blank');
 
+      task.verifying = true;
       // Mark as completed after a short delay
-      setTimeout(() => {
+      completeTaskTimeoutId = setTimeout(() => {
         tasks = tasks.map((t) => (t.id === task.id ? { ...t, completed: true } : t));
         $balance += task.reward;
         saveCompletedTask(task.id);
-      }, 1000);
+        task.verifying = false;
+      }, 15000); // 15 seconds delay
     }
   };
+
+  onDestroy(() => {
+    if (completeTaskTimeoutId) {
+      clearTimeout(completeTaskTimeoutId);
+    }
+  });
 
   const clearCompletedTasks = () => {
     localStorage.removeItem('plinko_completed_tasks');
@@ -119,7 +135,7 @@
     {#each tasks as task}
       <button
         onclick={() => completeTask(task)}
-        disabled={task.completed}
+        disabled={task.completed || task.verifying}
         class="w-full rounded-lg border border-blue-800/40 bg-blue-950/60 p-3 text-left transition hover:bg-blue-950/80 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <div class="flex items-start gap-3">
@@ -138,6 +154,10 @@
               {#if task.completed}
                 <div class="flex-shrink-0 rounded-full bg-emerald-600 p-1">
                   <Check class="size-4 text-white" weight="bold" />
+                </div>
+              {:else if task.verifying}
+                <div class="flex-shrink-0 text-right">
+                  <span class="text-sm text-blue-300 italic">Verifying...</span>
                 </div>
               {:else}
                 <div class="flex-shrink-0 text-right">

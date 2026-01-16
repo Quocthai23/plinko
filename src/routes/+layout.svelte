@@ -7,7 +7,9 @@
 </script>
 
 <svelte:head>
-  <title>Plinko</title>
+  <title>Rekton Minigame</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="manifest" href="/site.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
   <link
@@ -15,8 +17,7 @@
     rel="stylesheet"
   />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Plinko" />
-  <meta property="og:url" content="https://plinko-web-game.netlify.app/" />
+  <meta property="og:title" content="Rekton Minigame" />
   <meta property="og:image" content={ogImage} />
 </svelte:head>
 
