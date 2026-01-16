@@ -66,7 +66,7 @@
   </nav>
 
   <div class="relative z-0 flex-1 px-5">
-    <div class="mx-auto mt-5 min-w-[300px] max-w-xl md:mt-10 lg:max-w-[1400px]">
+    <div class="mx-auto mt-5 max-w-xl min-w-[300px] md:mt-10 lg:max-w-[1400px]">
       {#if activeTab === 'game'}
         <div class="flex flex-col gap-5 lg:flex-row">
           <!-- Left sidebar -->
