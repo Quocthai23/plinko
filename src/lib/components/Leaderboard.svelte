@@ -1,5 +1,6 @@
 <script lang="ts">
   import { leaderboard } from '$lib/stores/leaderboard';
+  import { userId } from '$lib/stores/wallet';
   import Trophy from 'phosphor-svelte/lib/Trophy';
   import Crown from 'phosphor-svelte/lib/Crown';
   import Medal from 'phosphor-svelte/lib/Medal';
@@ -29,8 +30,11 @@
   {:else}
     <div class="space-y-2">
       {#each $leaderboard as entry, index}
+        {@const isCurrentUser = entry.userId === $userId}
         <div
-          class="flex items-center gap-3 rounded-md border border-blue-800/20 bg-blue-950/40 p-3 transition hover:bg-blue-950/60"
+          class="flex items-center gap-3 rounded-md border p-3 transition {isCurrentUser
+            ? 'border-blue-500/60 bg-blue-900/60 ring-2 shadow-lg shadow-blue-500/20 ring-blue-500/30'
+            : 'border-blue-800/20 bg-blue-950/40 hover:bg-blue-950/60'}"
         >
           <div class="flex w-8 items-center justify-center">
             {#if getRankIcon(index)}
@@ -44,8 +48,15 @@
           </div>
 
           <div class="min-w-0 flex-1">
-            <p class="truncate font-mono text-sm text-white">
+            <p
+              class="truncate font-mono text-sm {isCurrentUser
+                ? 'font-bold text-blue-300'
+                : 'text-white'}"
+            >
               {entry.username}
+              {#if isCurrentUser}
+                <span class="ml-2 text-xs font-semibold text-blue-400">(You)</span>
+              {/if}
             </p>
             <p class="text-xs text-slate-400">{entry.gamesPlayed} games</p>
           </div>
