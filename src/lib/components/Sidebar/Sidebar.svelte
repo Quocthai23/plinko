@@ -25,6 +25,8 @@
   import X from 'phosphor-svelte/lib/X';
   import type { FormEventHandler } from 'svelte/elements';
   import { twMerge } from 'tailwind-merge';
+  import betBg from '$lib/assets/bet-input-bg.png';
+  import dollarSign from '$lib/assets/dollar-sign-bg.png';
 
   /**
    * When `betMode` is `AUTO`, the number of bets to be placed. Zero means infinite bets.
@@ -41,9 +43,9 @@
 
   let autoBetInterval: ReturnType<typeof setInterval> | null = $state(null);
 
-  let isBetAmountNegative = $derived($betAmount < 0);
+  let isBetAmountNotPositive = $derived($betAmount <= 0);
   let isBetExceedBalance = $derived($betAmount > $balance);
-  let isAutoBetInputNegative = $derived(autoBetInput < 0);
+  let isAutoBetInputNotPositive = $derived(autoBetInput < 0);
 
   let isEditingUsername = $state(false);
   let usernameInput = $state($username);
@@ -61,11 +63,10 @@
 
   let hasOutstandingBalls = $derived(Object.keys($betAmountOfExistingBalls).length > 0);
 
-  const handleBetAmountFocusOut: FormEventHandler<HTMLInputElement> = (e) => {
+  const handleBetAmountChange: FormEventHandler<HTMLInputElement> = (e) => {
     const parsedValue = parseFloat(e.currentTarget.value.trim());
     if (isNaN(parsedValue)) {
-      $betAmount = -1; // If input field is empty, this forces re-render so its value resets to 0
-      $betAmount = 0;
+      $betAmount = 0.01;
     } else {
       $betAmount = parsedValue;
     }
@@ -101,7 +102,7 @@
     }
   }
 
-  const handleAutoBetInputFocusOut: FormEventHandler<HTMLInputElement> = (e) => {
+  const handleAutoBetInputChange: FormEventHandler<HTMLInputElement> = (e) => {
     const parsedValue = parseInt(e.currentTarget.value.trim());
     if (isNaN(parsedValue)) {
       autoBetInput = -1; // If input field is empty, this forces re-render so its value resets to 0
@@ -227,49 +228,65 @@
   </div>
 
   <div class="relative">
-    <label for="betAmount" class="text-sm font-medium text-blue-200">Bet Amount</label>
-    <div class="flex">
+    <label
+      for="betAmount"
+      class="font-family: Hobo No2;
+      font-weight: 400;
+      font-style: Regular;
+      font-size: 20px;
+      leading-trim: NONE;
+      line-height: 100%;
+      letter-spacing: -0.24px;
+      "
+      >Bet Amount
+    </label>
+    <div class="flex h-[36px] items-stretch justify-between">
       <div class="relative flex-1">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2 bg-contain bg-center bg-no-repeat"
+          style={`background-image: url(${dollarSign});`}
+        ></div>
         <input
           id="betAmount"
           value={$betAmount}
-          onfocusout={handleBetAmountFocusOut}
+          oninput={handleBetAmountChange}
           disabled={autoBetInterval !== null}
           type="number"
-          min="0"
+          min="0.01"
           step="0.01"
           inputmode="decimal"
           class={twMerge(
             'w-full rounded-l-md border-2 border-blue-800/50 bg-blue-950/60 py-2 pr-2 pl-7 text-sm text-white transition-colors hover:cursor-pointer hover:not-disabled:border-blue-500 focus:border-blue-500 focus:outline-hidden  disabled:cursor-not-allowed disabled:opacity-50',
-            (isBetAmountNegative || isBetExceedBalance) &&
+            (isBetAmountNotPositive || isBetExceedBalance) &&
               'border-red-500 hover:not-disabled:border-red-400 focus:border-red-400',
           )}
+          style={`background-image: url(${betBg}); background-repeat: no-repeat; background-position: right center; background-size: auto; background-color: transparent; width: 90%`}
         />
-        <div class="absolute top-2 left-3 text-blue-400 select-none" aria-hidden="true">$</div>
       </div>
-      <button
-        disabled={autoBetInterval !== null}
-        onclick={() => {
-          $betAmount = parseFloat(($betAmount / 2).toFixed(2));
-        }}
-        class="touch-manipulation bg-blue-800/60 px-4 font-bold text-white diagonal-fractions transition-colors hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        1/2
-      </button>
-      <button
-        disabled={autoBetInterval !== null}
-        onclick={() => {
-          $betAmount = parseFloat(($betAmount * 2).toFixed(2));
-        }}
-        class="relative touch-manipulation rounded-r-md bg-blue-800/60 px-4 text-sm font-bold text-white transition-colors after:absolute after:left-0 after:inline-block after:h-1/2 after:w-[2px] after:bg-blue-950 after:content-[''] hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        2×
-      </button>
+      <div class="flex" style="gap: 4px">
+        <button
+          disabled={autoBetInterval !== null}
+          onclick={() => {
+            $betAmount = parseFloat(($betAmount / 2).toFixed(2));
+          }}
+          class="flex h-[36px] w-[36px] touch-manipulation items-center justify-center bg-blue-800/60 bg-cover bg-center bg-no-repeat font-bold text-white diagonal-fractions transition-colors hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          1/2
+        </button>
+        <button
+          disabled={autoBetInterval !== null}
+          onclick={() => {
+            $betAmount = parseFloat(($betAmount * 2).toFixed(2));
+          }}
+          class="flex h-[36px] w-[36px] touch-manipulation items-center justify-center bg-blue-800/60 bg-cover bg-center bg-no-repeat text-sm font-bold text-white transition-colors hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          2×
+        </button>
+      </div>
     </div>
-    {#if isBetAmountNegative}
-      <p class="absolute text-xs leading-5 text-red-400">
-        This must be greater than or equal to 0.
-      </p>
+    {#if isBetAmountNotPositive}
+      <p class="absolute text-xs leading-5 text-red-400">This must be greater than 0.</p>
     {:else if isBetExceedBalance}
       <p class="absolute text-xs leading-5 text-red-400">Can't bet more than your balance!</p>
     {/if}
@@ -316,20 +333,20 @@
           id="autoBetInput"
           value={autoBetInterval === null ? autoBetInput : autoBetsLeft ?? 0}
           disabled={autoBetInterval !== null}
-          onfocusout={handleAutoBetInputFocusOut}
+          oninput={handleAutoBetInputChange}
           type="number"
           min="0"
           inputmode="numeric"
           class={twMerge(
             'w-full rounded-md border-2 border-blue-800/50 bg-blue-950/60 py-2 pr-8 pl-3 text-sm text-white transition-colors hover:cursor-pointer hover:not-disabled:border-blue-500 focus:border-blue-500 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
-            isAutoBetInputNegative && 'border-red-500 hover:border-red-400 focus:border-red-400',
+            isAutoBetInputNotPositive && 'border-red-500 hover:border-red-400 focus:border-red-400',
           )}
         />
         {#if autoBetInput === 0}
           <Infinity class="absolute top-3 right-3 size-4 text-blue-400" weight="bold" />
         {/if}
       </div>
-      {#if isAutoBetInputNegative}
+      {#if isAutoBetInputNotPositive}
         <p class="text-xs leading-5 text-red-400">This must be greater than or equal to 0.</p>
       {/if}
     </div>
@@ -339,9 +356,9 @@
     <button
       onclick={handleBetClick}
       disabled={$plinkoEngine === null ||
-        isBetAmountNegative ||
+        isBetAmountNotPositive ||
         isBetExceedBalance ||
-        isAutoBetInputNegative}
+        isAutoBetInputNotPositive}
       class={twMerge(
         'touch-manipulation rounded-lg bg-gradient-to-r from-emerald-500 to-green-500 py-3 font-semibold text-white shadow-lg shadow-emerald-500/30 transition-all hover:from-emerald-400 hover:to-green-400 hover:shadow-emerald-400/40 active:scale-95 disabled:from-neutral-700 disabled:to-neutral-600 disabled:text-neutral-400 disabled:shadow-none',
         autoBetInterval !== null &&

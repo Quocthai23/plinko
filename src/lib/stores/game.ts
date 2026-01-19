@@ -62,6 +62,22 @@ export const totalProfitHistory = writable<number[]>([0]);
 export const balance = writable<number>(getInitialBalance());
 
 /**
+ * Session start balance - used to calculate session profit.
+ * Initialized when the app loads and persists for the session.
+ */
+export const sessionStartBalance = writable<number>(getInitialBalance());
+
+/**
+ * Derived store that calculates the profit for the current session.
+ */
+export const sessionProfit = derived(
+  [balance, sessionStartBalance],
+  ([$balance, $sessionStartBalance]) => {
+    return $balance - $sessionStartBalance;
+  },
+);
+
+/**
  * RGB colors for every bin. The length of the array is the number of bins.
  */
 export const binColors = derived<typeof rowCount, { background: string[]; shadow: string[] }>(
