@@ -12,6 +12,7 @@
   let intervalID: number;
   let hasInteracted = $state(false);
   let isBetExceedBalance = $derived($betAmount > $balance);
+  let isBetAmountNotPositive = $derived($betAmount <= 0);
 
   const initPlinko: Action<HTMLCanvasElement> = (node) => {
     $plinkoEngine = new PlinkoEngine(node);
@@ -25,7 +26,7 @@
   };
 
   function handleBetClick() {
-    if ($betMode === BetMode.MANUAL && isBetExceedBalance) {
+    if ($betMode === BetMode.MANUAL && (isBetExceedBalance || isBetAmountNotPositive)) {
       return;
     }
     hasInteracted = true;
@@ -35,7 +36,7 @@
   function handleCanvasMouseDown(event: MouseEvent) {
     // Prevent canvas dragging
     event.preventDefault();
-    if (isBetExceedBalance) {
+    if (isBetExceedBalance || isBetAmountNotPositive) {
       return;
     }
     hasInteracted = true;
@@ -84,8 +85,11 @@
       </canvas>
     </div>
     <BinsRow />
-  </div>
-  <div class="absolute top-1/2 right-[5%] -translate-y-1/2">
-    <LastWins />
+    <div
+      class="absolute top-1/2 right-[2%] -translate-y-1/2"
+      style="transform-origin: right center;"
+    >
+      <LastWins />
+    </div>
   </div>
 </div>
