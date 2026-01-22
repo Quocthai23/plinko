@@ -15,11 +15,11 @@
 </script>
 
 <!-- Clamps in mobile:
-      - Width: From 1.5rem at 340px viewport width to 2rem at 620px viewport width
-      - Font size: From 8px at 340px viewport width to 10px at 620px viewport width
+      - Width: From 1.5rem at 340px viewport width to 2rem at 620px viewport width, max 48px
+      - Font size: From 8px at 340px viewport width to 10px at 620px viewport width, max 12px
  -->
 <div
-  class="flex w-[clamp(1.5rem,0.893rem+2.857vw,2rem)] flex-col overflow-hidden rounded-xs text-[clamp(8px,5.568px+0.714vw,10px)] md:rounded-md lg:w-12 lg:text-sm"
+  class="lg:max-text-xs flex w-[clamp(1.5rem,0.893rem+2.857vw,2rem)] flex-col overflow-hidden rounded-xs text-[clamp(8px,5.568px+0.714vw,10px)] md:rounded-md lg:w-12 lg:max-w-12 lg:text-xs"
   style:aspect-ratio={`1 / ${winCount}`}
 >
   {#each lastWins as { binIndex, rowCount, payout: { multiplier } }}
@@ -27,7 +27,7 @@
       class="flex aspect-square items-center justify-center font-bold text-gray-950"
       style:background-color={binColorsByRowCount[rowCount].background[binIndex]}
     >
-      {multiplier}{multiplier < 100 ? '×' : ''}
+      {multiplier}
     </div>
   {/each}
 </div>

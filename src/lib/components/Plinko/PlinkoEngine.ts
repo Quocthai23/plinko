@@ -15,6 +15,7 @@ import { getRandomBetween } from '$lib/utils/numbers';
 import Matter, { type IBodyDefinition } from 'matter-js';
 import { get } from 'svelte/store';
 import { v4 as uuidv4 } from 'uuid';
+import pegBg from '$lib/assets/peg-bg.svg';
 
 type BallFrictionsByRowCount = {
   friction: NonNullable<IBodyDefinition['friction']>;
@@ -72,7 +73,7 @@ class PlinkoEngine {
   private pinsLastRowXCoords: number[] = [];
 
   static WIDTH = 760;
-  static HEIGHT = 570;
+  static HEIGHT = 560;
 
   private static PADDING_X = 52;
   private static PADDING_TOP = 36;
@@ -97,9 +98,6 @@ class PlinkoEngine {
       11: 0.0355,
       12: 0.0414,
       13: 0.0437,
-      14: 0.0401,
-      15: 0.0418,
-      16: 0.0364,
     },
   };
 
@@ -132,7 +130,7 @@ class PlinkoEngine {
       options: {
         width: PlinkoEngine.WIDTH,
         height: PlinkoEngine.HEIGHT,
-        background: '#0f1728',
+        background: 'transparent',
         wireframes: false,
       },
     });
@@ -329,7 +327,11 @@ class PlinkoEngine {
         const pin = Matter.Bodies.circle(colX, rowY, this.pinRadius, {
           isStatic: true,
           render: {
-            fillStyle: '#ffffff',
+            sprite: {
+              texture: pegBg,
+              xScale: 1.2,
+              yScale: 1.2,
+            },
           },
           collisionFilter: {
             category: PIN_CATEGORY,

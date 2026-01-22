@@ -36,13 +36,19 @@ export const hasActiveBalls = derived(betAmountOfExistingBalls, ($betAmountOfExi
   return Object.keys($betAmountOfExistingBalls).length > 0;
 });
 
-export const rowCount = writable<RowCount>(16);
+export const rowCount = writable<RowCount>(13);
 
 export const riskLevel = writable<RiskLevel>(RiskLevel.MEDIUM);
 
 export const winRecords = writable<WinRecord[]>([]);
 
 export const betMode = writable<BetMode>(BetMode.MANUAL);
+
+/**
+ * Auto bet interval ID when auto betting is active.
+ * Null when not auto betting.
+ */
+export const autoBetInterval = writable<ReturnType<typeof setInterval> | null>(null);
 
 /**
  * History of total profits. Should be updated whenever a new win record is pushed
