@@ -18,6 +18,7 @@
 }
 
 @layer base {
+
   /* https://tailwindcss.com/docs/upgrade-guide#buttons-use-the-default-cursor */
   button:not(:disabled),
   [role='button']:not(:disabled) {
@@ -96,4 +97,97 @@
   position: absolute;
   left: 80px;
   top: 35px;
+}
+
+.rank_number {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 100%;
+  letter-spacing: -0.24px;
+  width: 17;
+  height: 40;
+  color: #FFE200;
+  display: inline-flex;
+  align-items: flex-start;
+}
+
+.rank_name {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 100%;
+  letter-spacing: -0.24px;
+  color: white;
+  position: absolute;
+  top: 4px;
+}
+
+.rank_game {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 100%;
+  letter-spacing: -0.24px;
+  color: #C05B05;
+  position: absolute;
+  bottom: 8px;
+}
+
+.rank_balance,
+.task_reward {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 100%;
+  letter-spacing: -0.24px;
+  color: #FDE310;
+}
+
+.task_name {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 100%;
+  letter-spacing: -0.24px;
+  color: #FFFFFF;
+}
+
+.snapshot_player,
+.snapshot_profit,
+.snapshot_rank {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 100%;
+  letter-spacing: -0.24px;
+  color: #FFFFFF;
+}
+
+.snapshot_profit {
+  color: #FFEB00;
+}
+
+.snapshot_rank {
+  color: #89E300;
+}
+
+.snapshot_player_value,
+.snapshot_profit_value,
+.snapshot_rank_value {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 100%;
+  letter-spacing: -0.24px;
+  text-align: right;
+  color: #FFFFFF;
+}
+
+.snapshot_profit_value {
+  color: #FFEB00;
+}
+
+.snapshot_rank_value {
+  color: #89E300;
 }

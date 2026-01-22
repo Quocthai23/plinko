@@ -4,14 +4,29 @@
   import TrendUp from 'phosphor-svelte/lib/TrendUp';
   import TrendDown from 'phosphor-svelte/lib/TrendDown';
   import { browser } from '$app/environment';
+  import snapshotSideBorder from '$lib/assets/snapshot-side-border.png';
+  import multiplyIcon from '$lib/assets/multiply.svg';
+  import rektonLogo from '$lib/assets/rekton.png';
+  import snapshotBottomBar from '$lib/assets/snapshot-bottom-bar.png';
+  import starBanner from '$lib/assets/star-banner.png';
+  import snapshotInviteBg from '$lib/assets/snapshot-invite-bg.png';
+  import snapshotBar from '$lib/assets/snapshot-bar.png';
+  import goldIcon from '$lib/assets/gold-icon.png';
+  import holyIcon from '$lib/assets/holy-icon.png';
+  import downloadIcon from '$lib/assets/download-icon.png';
+  import shareIcon from '$lib/assets/share-icon.png';
+  import snapshotBg from '$lib/assets/snapshot-bg.png';
 
   interface Props {
     username: string;
     profit: number;
     rank: number | null;
+    onDownload?: () => void;
+    onShare?: () => void;
+    onClose?: () => void;
   }
 
-  let { username, profit, rank }: Props = $props();
+  let { username, profit, rank, onDownload, onShare, onClose }: Props = $props();
 
   const formatProfit = (value: number) => {
     const sign = value >= 0 ? '+' : '';
@@ -19,80 +34,132 @@
   };
 </script>
 
-<div
-  class="share-card relative flex h-[340px] w-[320px] flex-col overflow-hidden rounded-xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 shadow-2xl"
->
+<div class="share-card relative" style="padding: 0px 10px">
   <!-- Background pattern -->
-  <div
-    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/30 via-transparent to-transparent"
-  ></div>
-
-  <!-- Content -->
-  <div class="relative z-10 flex flex-1 flex-col p-5">
-    <!-- Header with logo -->
-    <div class="mb-4 flex items-center justify-center">
-      <img src={logo} alt="Plinko Game" class="h-7 drop-shadow-[0_0_12px_rgba(59,130,246,0.6)]" />
+  <div class="flex">
+    <div class="relative flex-shrink-0">
+      <img src={snapshotSideBorder} alt="" class="pointer-events-none h-full w-auto" />
+      <div style="position: absolute; top: 5px; right: -3px; transform: translateY(-50%);">
+        <button
+          onclick={onDownload}
+          class="flex size-11 items-center justify-center active:scale-95"
+          style={`background-image: url(${downloadIcon}); background-size: cover; background-position: center; border: none;`}
+          aria-label="Download Snapshot"
+        >
+        </button>
+      </div>
+      <div style="position: absolute; top: 55px; right: -3px; transform: translateY(-50%);">
+        <button
+          onclick={onShare}
+          class="flex size-11 items-center justify-center active:scale-95"
+          style={`background-image: url(${shareIcon}); background-size: cover; background-position: center; border: none;`}
+          aria-label="Share Snapshot"
+        >
+        </button>
+      </div>
     </div>
 
-    <!-- Main stats card -->
     <div
-      class="mb-3 flex-1 rounded-lg border border-blue-700/40 bg-gradient-to-br from-blue-900/60 to-blue-950/60 p-4 backdrop-blur-sm"
+      class="relative z-10 flex flex-1 flex-col"
+      style={`background-image: url(${snapshotBg}); background-size: cover; background-position: center;`}
     >
-      <!-- Username -->
-      <div class="mb-3 text-center">
-        <p class="text-xs font-medium text-blue-300" style="color: rgb(147, 197, 253);">Player</p>
-        <p class="mt-0.5 truncate text-lg font-bold text-white" style="color: rgb(255, 255, 255);">
-          {username}
-        </p>
+      <div class="relative">
+        <img src={snapshotBottomBar} alt="Snapshot Top Bar" class="w-auto" />
+        <img
+          src={starBanner}
+          alt="Star Banner"
+          style="position: absolute; top: -40px; left: 50%; transform: translateX(-50%); z-index: 20;"
+        />
       </div>
 
-      <!-- Profit -->
-      <div class="mb-3 text-center">
-        <p class="text-xs font-medium text-slate-400" style="color: rgb(148, 163, 184);">
-          Session Profit
-        </p>
-        <div class="mt-1 flex items-center justify-center gap-1.5">
-          {#if profit >= 0}
-            <TrendUp class="size-6 text-green-400" weight="bold" />
-            <p class="text-2xl font-bold text-green-400" style="color: rgb(74, 222, 128);">
-              {formatProfit(profit)}
-            </p>
-          {:else}
-            <TrendDown class="size-6 text-red-400" weight="bold" />
-            <p class="text-2xl font-bold text-red-400" style="color: rgb(248, 113, 113);">
-              {formatProfit(profit)}
-            </p>
-          {/if}
+      <!-- Rekton Logo -->
+      <div class="flex justify-center py-6" style="padding-bottom: 0px;">
+        <img src={rektonLogo} alt="Rekton Logo" />
+      </div>
+
+      <!-- Player Information -->
+      <div class="px-6 py-6">
+        <div
+          class="mb-3 flex items-center justify-between"
+          style="padding: 6px 10px; background: #752500; border-radius: 8px; height: 39px;"
+        >
+          <span class="snapshot_player">Player:</span>
+          <span class="snapshot_player_value">{username}</span>
         </div>
-      </div>
 
-      <!-- Rank -->
-      {#if rank !== null}
-        <div class="text-center">
-          <div
-            class="mx-auto inline-flex items-center gap-1.5 rounded-full bg-blue-800/50 px-3 py-1"
-          >
-            <Trophy class="size-3.5 text-yellow-400" weight="fill" />
-            <span class="text-sm font-bold text-white" style="color: rgb(255, 255, 255);"
-              >Rank #{rank}</span
-            >
+        <!-- Profit -->
+        <div
+          class="mb-3 flex items-center justify-between"
+          style="padding: 6px 10px; background: #752500; border-radius: 8px; height: 39px;"
+        >
+          <span class="snapshot_profit">Profit:</span>
+          <div class="flex items-center gap-1.5">
+            {#if profit >= 0}
+              <span class="snapshot_profit_value">{formatProfit(profit)}</span>
+            {:else}
+              <span class="snapshot_profit_value">{formatProfit(profit)}</span>
+            {/if}
+            <img src={goldIcon} alt="Gold Icon" class="size-7" style="width: 40px" />
           </div>
         </div>
-      {:else}
-        <div class="text-center">
-          <p class="text-xs text-slate-500" style="color: rgb(100, 116, 139);">Not yet ranked</p>
+
+        <!-- Rank -->
+        {#if rank !== null}
+          <div
+            class="mb-3 flex items-center justify-between"
+            style="padding: 6px 10px; background: #752500; border-radius: 8px; height: 39px;"
+          >
+            <span class="snapshot_rank">Rank:</span>
+            <div class="flex items-center gap-1.5">
+              <span class="snapshot_rank_value">{rank}</span>
+              <img src={holyIcon} alt="Holy Icon" class="size-7" style="width: 40px" />
+            </div>
+          </div>
+        {:else}
+          <div
+            class="mb-3 flex items-center justify-between"
+            style="padding: 6px 10px; background: #752500; border-radius: 8px; height: 39px;"
+          >
+            <span class="snapshot_rank">Rank:</span>
+            <div class="flex items-center gap-1.5">
+              <span class="snapshot_rank_value">Unranked</span>
+              <img src={holyIcon} alt="Holy Icon" class="size-7" style="width: 21px" />
+            </div>
+          </div>
+        {/if}
+      </div>
+
+      <!-- Snapshot Bar -->
+      <div style="position: relative; margin-top: auto;">
+        <img
+          src={snapshotBar}
+          alt="Snapshot Bar"
+          class="w-full"
+          style="position: absolute; top: -19px; left: 0;"
+        />
+        <!-- Invitation Background Image at Bottom -->
+        <div class="mt-auto">
+          <img src={snapshotInviteBg} alt="Invitation Background" class="w-full" />
         </div>
-      {/if}
+      </div>
     </div>
 
-    <!-- Footer -->
-    <div class="text-center">
-      <p class="text-[10px] font-medium text-blue-400" style="color: rgb(96, 165, 250);">
-        🎯 Join the game and compete!
-      </p>
-      <p class="mt-0.5 text-[10px] text-slate-500" style="color: rgb(100, 116, 139);">
-        {browser ? window.location.href : ''}
-      </p>
+    <div class="flex-shrink-0">
+      <img
+        src={snapshotSideBorder}
+        alt=""
+        class="pointer-events-none h-full w-auto"
+        style="transform: scaleX(-1);"
+      />
+      <div style="position: absolute; top: 5px; right: 4px; transform: translateY(-50%);">
+        <button
+          onclick={onClose}
+          class="flex size-11 items-center justify-center active:scale-95"
+          style={`background-image: url(${multiplyIcon}); background-size: cover; background-position: center; border: none;`}
+          aria-label="Close Snapshot"
+        >
+        </button>
+      </div>
     </div>
   </div>
 </div>
