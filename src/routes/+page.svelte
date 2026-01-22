@@ -19,6 +19,12 @@
   import { balance, hasActiveBalls, sessionProfit } from '$lib/stores/game';
   import { username, userId } from '$lib/stores/wallet';
   import { leaderboard } from '$lib/stores/leaderboard';
+  import background from '$lib/assets/bg.svg';
+  import cameraIcon from '$lib/assets/snapshot-button.png';
+  import leaderboardIcon from '$lib/assets/leaderboard-button.png';
+  import musicOnIcon from '$lib/assets/mson-button.png';
+  import musicOffIcon from '$lib/assets/msoff-button.png';
+  import nameTag from '$lib/assets/name-tag.png';
 
   let activeTab = $state<'game' | 'tasks'>('game');
   let isCapturing = $state(false);
@@ -26,6 +32,7 @@
   let showSnapshotModal = $state(false);
   let shareCardElement = $state<HTMLElement | null>(null);
   let showLeaderboardModal = $state(false);
+  let isMusicOn = $state(true);
 
   // Get user's rank from leaderboard
   const getUserRank = (): number | null => {
@@ -128,6 +135,10 @@
     }
   };
 
+  const changeIconMusic = () => {
+    isMusicOn = !isMusicOn;
+  };
+
   onMount(() => {
     initializeUserId();
   });
@@ -136,121 +147,88 @@
 <svelte:window onbeforeunload={writeBalanceToLocalStorage} />
 
 <div
-  class="relative flex min-h-screen w-full flex-col bg-gradient-to-b from-slate-900 via-blue-950 to-slate-900"
+  class="relative flex min-h-screen w-full flex-col bg-[#5DCCF4]"
+  style="background-image: url({background}); background-size: cover; background-position: center; background-repeat: no-repeat;"
 >
-  <!-- Background pattern -->
-  <div
-    class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-transparent to-transparent"
-  ></div>
-
-  <nav
-    class="sticky top-0 z-10 w-full border-b border-blue-800/30 bg-gradient-to-r from-blue-950/95 to-slate-900/95 px-3 shadow-lg shadow-blue-900/20 backdrop-blur-md sm:px-5"
-  >
-    <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 sm:h-16 sm:gap-4">
-      <img
-        src={logo}
-        alt="logo"
-        class="h-6 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)] sm:h-7 md:h-8"
-      />
-
-      <div class="flex gap-1 sm:gap-2">
-        <button
-          onclick={() => !$hasActiveBalls && (activeTab = 'game')}
-          disabled={$hasActiveBalls && activeTab !== 'game'}
-          class="rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:px-4 sm:py-2 sm:text-sm {activeTab ===
-          'game'
-            ? 'bg-blue-600 text-white'
-            : 'text-blue-300 hover:bg-blue-900/50'} disabled:cursor-not-allowed disabled:opacity-50"
-          title={$hasActiveBalls && activeTab !== 'game' ? 'Wait for balls to finish dropping' : ''}
-        >
-          Game
-        </button>
-        <button
-          onclick={() => !$hasActiveBalls && (activeTab = 'tasks')}
-          disabled={$hasActiveBalls && activeTab !== 'tasks'}
-          class="rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:px-4 sm:py-2 sm:text-sm {activeTab ===
-          'tasks'
-            ? 'bg-blue-600 text-white'
-            : 'text-blue-300 hover:bg-blue-900/50'} disabled:cursor-not-allowed disabled:opacity-50"
-          title={$hasActiveBalls && activeTab !== 'tasks'
-            ? 'Wait for balls to finish dropping'
-            : ''}
-        >
-          Tasks
-        </button>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <Balance />
-        <button
-          onclick={takeSnapshot}
-          disabled={isCapturing}
-          class="rounded-lg bg-blue-800/50 p-1.5 text-blue-300 transition hover:bg-blue-700/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:p-2"
-          title="Snapshot Highscore"
-        >
-          <Camera class="size-4 sm:size-5" weight="fill" />
-        </button>
-        <button
-          onclick={shareGame}
-          class="rounded-lg bg-blue-800/50 p-1.5 text-blue-300 transition hover:bg-blue-700/50 hover:text-white sm:p-2"
-          title="Share"
-        >
-          <ShareNetwork class="size-4 sm:size-5" weight="fill" />
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <div class="relative z-0 flex flex-1 flex-col overflow-hidden px-2 sm:px-5">
-    <div
-      class="mx-auto mt-2 flex h-full w-full max-w-xl min-w-[300px] flex-col sm:mt-5 lg:max-w-[1400px]"
-    >
-      {#if activeTab === 'game'}
-        <div class="flex h-full flex-col gap-2 sm:gap-5 lg:flex-row">
-          <!-- Mobile: Compact Settings above game + Leaderboard button -->
-          <div class="flex flex-col gap-2 lg:hidden">
-            <div
-              class="max-h-[30vh] overflow-y-auto rounded-lg border border-blue-700/30 bg-gradient-to-br from-blue-900/50 to-blue-950/50 p-3 backdrop-blur-sm"
+  {#if activeTab === 'game'}
+    <!-- Top Bar - Figma Style -->
+    <header class="w-full px-3 py-2 sm:px-4">
+      <div class="mx-auto flex max-w-md items-center justify-between">
+        <!-- User Badge with Avatar and Balance -->
+        <div class="flex items-center gap-2">
+          <!-- <img src={logo} alt="avatar" class="h-10 w-10 rounded-full sm:h-12 sm:w-12" /> -->
+          <div
+            class="relative flex flex-col items-start"
+            style="background-image: url({nameTag}); background-size: cover; background-repeat: no-repeat; background-position: center; height: 70px; width: 220px;"
+          >
+            <span class="tag_name_text">{$username}</span>
+            <span class="tag_name_balance text-sm font-black text-amber-950"
+              >$ {$balance.toFixed(2)}</span
             >
-              <Sidebar />
-            </div>
-            <button
-              onclick={() => (showLeaderboardModal = true)}
-              class="flex items-center justify-center gap-2 rounded-lg bg-blue-900/50 px-4 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-800/50"
-            >
-              <Trophy class="size-4" weight="fill" />
-              Leaderboard
-            </button>
-          </div>
-
-          <!-- Left sidebar - Desktop only -->
-          <div class="hidden lg:flex lg:w-80 lg:shrink lg:basis-80 lg:flex-col">
-            <div class="overflow-y-auto pt-0" style="max-height: calc(100vh - 8rem);">
-              <Sidebar />
-            </div>
-          </div>
-
-          <!-- Main game area -->
-          <div class="flex min-w-0 flex-col lg:w-[660px] lg:max-w-[660px]">
-            <div class="game-container overflow-hidden rounded-lg shadow-2xl shadow-blue-900/30">
-              <Plinko />
-            </div>
-          </div>
-
-          <!-- Right sidebar with leaderboard - Desktop only -->
-          <div class="hidden lg:flex lg:w-96 lg:min-w-[280px] lg:shrink lg:basis-96 lg:flex-col">
-            <div class="overflow-y-auto pt-0" style="max-height: calc(100vh - 8rem);">
-              <Leaderboard />
-            </div>
           </div>
         </div>
-      {:else}
-        <div class="mx-auto max-w-2xl">
-          <Tasks />
+
+        <!-- Utility Icons -->
+        <div class="flex items-center gap-2">
+          <button
+            onclick={takeSnapshot}
+            disabled={isCapturing}
+            class="rounded-lg bg-transparent transition hover:-translate-y-0.5 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            title="Snapshot"
+          >
+            <img src={cameraIcon} alt="Snapshot" class="size-10" />
+          </button>
+          <button
+            onclick={() => (showLeaderboardModal = true)}
+            class="rounded-lg bg-transparent transition hover:-translate-y-0.5 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            title="Leaderboard"
+          >
+            <img src={leaderboardIcon} alt="Leaderboard" class="size-10" />
+          </button>
+          <button
+            onclick={changeIconMusic}
+            class="rounded-lg bg-transparent transition hover:-translate-y-0.5 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            title="Music/Share"
+          >
+            <img
+              src={isMusicOn ? musicOnIcon : musicOffIcon}
+              aria-label={isMusicOn ? 'music on' : 'music off'}
+              alt="Music Button"
+              class="size-10"
+            />
+          </button>
         </div>
-      {/if}
+      </div>
+    </header>
+
+    <!-- Main Content Area - Single Column Mobile-First -->
+    <main class="relative z-0 flex flex-1 flex-col overflow-y-auto px-3 pb-4">
+      <div class="mx-auto flex w-full max-w-md flex-col gap-3">
+        <!-- Plinko Game Board -->
+        <div class="game-container overflow-hidden rounded-lg shadow-xl">
+          <Plinko />
+        </div>
+
+        <!-- Bet Controls Section (formerly Sidebar) -->
+        <div class="w-full">
+          <Sidebar bind:activeTab />
+        </div>
+      </div>
+    </main>
+  {:else}
+    <!-- Tasks Tab -->
+    <div class="relative z-0 flex flex-1 flex-col overflow-y-auto bg-[#5DCCF4] px-3 pt-4 pb-4">
+      <div class="mx-auto w-full max-w-md">
+        <button
+          onclick={() => (activeTab = 'game')}
+          class="mb-4 flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 font-bold text-amber-900 shadow-md transition hover:bg-amber-400"
+        >
+          ← Back to Game
+        </button>
+        <Tasks />
+      </div>
     </div>
-  </div>
+  {/if}
 
   <LiveStatsWindow />
 
@@ -259,7 +237,7 @@
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm lg:hidden"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       onclick={() => (showLeaderboardModal = false)}
     >
       <!-- svelte-ignore a11y_click_events_have_key_events -->

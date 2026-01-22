@@ -4,6 +4,7 @@
   import { isAnimationOn } from '$lib/stores/settings';
   import { onDestroy } from 'svelte';
   import type { Action } from 'svelte/action';
+  import binBg from '$lib/assets/bin-bg.png';
 
   /**
    * Bounce animations for each bin, which is played when a ball falls into the bin.
@@ -69,11 +70,10 @@
          -->
         <div
           use:initAnimation
-          class="flex min-w-0 flex-1 items-center justify-center rounded-xs text-[clamp(6px,2.784px+0.87vw,8px)] font-bold text-gray-950 shadow-[0_2px_var(--shadow-color)] lg:rounded-md lg:text-[clamp(10px,-16.944px+2.632vw,12px)] lg:shadow-[0_3px_var(--shadow-color)]"
-          style:background-color={binColorsByRowCount[$rowCount].background[binIndex]}
-          style:--shadow-color={binColorsByRowCount[$rowCount].shadow[binIndex]}
+          class="bin_text flex min-w-0 flex-1 items-center justify-center rounded-xs text-[clamp(6px,2.784px+0.87vw,8px)] font-bold text-gray-950 shadow-[0_2px_var(--shadow-color)] lg:text-[clamp(10px,-16.944px+1.632vw,12px)] lg:shadow-[0_3px_var(--shadow-color)]"
+          style="background-image: url({binBg}); background-size: cover; background-repeat: no-repeat; background-position: center;"
         >
-          {payout}{payout < 100 ? '×' : ''}
+          {payout}
         </div>
       {/each}
     </div>

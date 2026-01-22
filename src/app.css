@@ -5,10 +5,95 @@
     'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+@layer utilities {
+  .no-spin {
+    -moz-appearance: textfield;
+  }
+
+  .no-spin::-webkit-inner-spin-button,
+  .no-spin::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
 @layer base {
   /* https://tailwindcss.com/docs/upgrade-guide#buttons-use-the-default-cursor */
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
+}
+
+.heading_text {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 1000;
+  font-style: normal;
+  font-size: 18px;
+  line-height: 100%;
+  letter-spacing: -0.24px;
+}
+
+.bet_text {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 100%;
+  letter-spacing: -0.26px;
+  color: #ffffff;
+  justify-self: center;
+}
+
+.select_text {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 100%;
+  letter-spacing: -0.18px;
+  color: #ffffff;
+  justify-self: center;
+}
+
+.bin_text {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 100%;
+  letter-spacing: -0.26px;
+  text-align: center;
+  color: #000000;
+}
+
+.change_mode_text {
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 18px;
+  line-height: 100%;
+  letter-spacing: -0.24px;
+  color: #40d600;
+  position: absolute;
+  left: 5px;
+  top: 16px;
+}
+
+.tag_name_text {
+  position: absolute;
+  left: 80px;
+  top: 15px;
+  font-family: 'Luckiest Guy', cursive;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 100%;
+  letter-spacing: -0.26px;
+  text-align: center;
+  color: #007700;
+}
+
+.tag_name_balance {
+  position: absolute;
+  left: 80px;
+  top: 35px;
 }

@@ -9,6 +9,7 @@
     riskLevel,
     rowCount,
     betMode,
+    autoBetInterval,
   } from '$lib/stores/game';
   import { isLiveStatsOpen } from '$lib/stores/layout';
   import { username, updateUsername, updateRandomUsername } from '$lib/stores/wallet';
@@ -26,7 +27,17 @@
   import type { FormEventHandler } from 'svelte/elements';
   import { twMerge } from 'tailwind-merge';
   import betBg from '$lib/assets/bet-input-bg.png';
-  import dollarSign from '$lib/assets/dollar-sign-bg.png';
+  import doubleHoverBg from '$lib/assets/double-hover-bg.png';
+  import halfHoverBg from '$lib/assets/half-hover-bg.png';
+  import doubleNormalBg from '$lib/assets/double-normal-bg.png';
+  import halfNormalBg from '$lib/assets/half-normal-bg.png';
+  import autoBetInputBg from '$lib/assets/autobet-input-bg.png';
+  import infinitySymbol from '$lib/assets/infinity.svg';
+  import heartIcon from '$lib/assets/heart-icon.png';
+  import startButton from '$lib/assets/start-button.png';
+
+  // Props
+  let { activeTab = $bindable() }: { activeTab?: 'game' | 'tasks' } = $props();
 
   /**
    * When `betMode` is `AUTO`, the number of bets to be placed. Zero means infinite bets.
@@ -41,25 +52,9 @@
    */
   let autoBetsLeft: number | null = $state(null);
 
-  let autoBetInterval: ReturnType<typeof setInterval> | null = $state(null);
-
   let isBetAmountNotPositive = $derived($betAmount <= 0);
   let isBetExceedBalance = $derived($betAmount > $balance);
   let isAutoBetInputNotPositive = $derived(autoBetInput < 0);
-
-  let isEditingUsername = $state(false);
-  let usernameInput = $state($username);
-
-  $effect(() => {
-    usernameInput = $username;
-  });
-
-  const saveUsername = () => {
-    if (usernameInput.trim()) {
-      updateUsername(usernameInput);
-      isEditingUsername = false;
-    }
-  };
 
   let hasOutstandingBalls = $derived(Object.keys($betAmountOfExistingBalls).length > 0);
 
@@ -73,9 +68,9 @@
   };
 
   function resetAutoBetInterval() {
-    if (autoBetInterval !== null) {
-      clearInterval(autoBetInterval);
-      autoBetInterval = null;
+    if ($autoBetInterval !== null) {
+      clearInterval($autoBetInterval);
+      $autoBetInterval = null;
     }
   }
 
@@ -96,7 +91,7 @@
       $plinkoEngine?.dropBall();
       autoBetsLeft -= 1;
     }
-    if (autoBetsLeft === 0 && autoBetInterval !== null) {
+    if (autoBetsLeft === 0 && $autoBetInterval !== null) {
       resetAutoBetInterval();
       return;
     }
@@ -113,10 +108,10 @@
   };
 
   function handleBetClick() {
-    if (autoBetInterval === null) {
+    if ($autoBetInterval === null) {
       autoBetsLeft = autoBetInput === 0 ? null : autoBetInput;
-      autoBetInterval = setInterval(autoBetDropBall, autoBetIntervalMs);
-    } else if (autoBetInterval !== null) {
+      $autoBetInterval = setInterval(autoBetDropBall, autoBetIntervalMs);
+    } else if ($autoBetInterval !== null) {
       resetAutoBetInterval();
     }
   }
@@ -133,278 +128,176 @@
   const rowCounts = rowCountOptions.map((value) => ({ value, label: value.toString() }));
 </script>
 
-<div
-  class="flex flex-col gap-5 rounded-lg border border-blue-700/30 bg-gradient-to-br from-blue-900/50 to-blue-950/50 p-4 shadow-xl shadow-blue-900/20 backdrop-blur-sm lg:max-w-80"
->
-  <!-- Username Section -->
-  <div class="rounded-lg border border-blue-800/40 bg-blue-950/60 p-3 shadow-inner">
-    <div class="mb-2 flex items-center gap-2">
-      <User class="size-4 text-blue-400" weight="fill" />
-      <span class="text-xs font-medium text-blue-300">Your Username</span>
-    </div>
-    {#if isEditingUsername}
-      <div class="flex items-center gap-2">
-        <input
-          bind:value={usernameInput}
-          type="text"
-          maxlength="20"
-          placeholder="Enter username"
-          onkeydown={(e) => {
-            if (e.key === 'Enter') saveUsername();
-            if (e.key === 'Escape') isEditingUsername = false;
-          }}
-          class="flex-1 rounded border border-blue-700 bg-blue-950/60 px-2 py-1 text-sm text-white focus:border-blue-500 focus:outline-none"
-        />
-        <button
-          onclick={saveUsername}
-          class="rounded bg-emerald-600 p-1.5 text-white transition hover:bg-emerald-500"
-        >
-          <Check class="size-4" weight="bold" />
-        </button>
-        <button
-          onclick={() => {
-            isEditingUsername = false;
-            usernameInput = $username;
-          }}
-          class="rounded bg-slate-700 p-1.5 text-white transition hover:bg-slate-600"
-        >
-          <X class="size-4" weight="bold" />
-        </button>
-      </div>
-    {:else}
-      <div class="flex items-center justify-between gap-2">
-        <span class="flex-1 truncate font-semibold text-white">{$username}</span>
-        <Tooltip.Provider delayDuration={0} disableCloseOnTriggerClick>
-          <div class="flex gap-1">
-            <Tooltip.Root>
-              <Tooltip.Trigger
-                onclick={() => updateRandomUsername()}
-                class="rounded p-1.5 text-purple-400 transition hover:bg-purple-900/50 hover:text-purple-300"
-              >
-                <Shuffle class="size-4" weight="bold" />
-              </Tooltip.Trigger>
-              <Tooltip.Content
-                sideOffset={4}
-                class="z-30 rounded-lg border border-blue-700 bg-gradient-to-br from-blue-900 to-blue-950 px-3 py-2 text-xs font-medium text-white shadow-xl"
-              >
-                Generate Random Name
-                <Tooltip.Arrow class="fill-blue-900" />
-              </Tooltip.Content>
-            </Tooltip.Root>
-            <Tooltip.Root>
-              <Tooltip.Trigger
-                onclick={() => (isEditingUsername = true)}
-                class="rounded p-1.5 text-blue-400 transition hover:bg-blue-900/50 hover:text-blue-300"
-              >
-                <Pencil class="size-4" weight="bold" />
-              </Tooltip.Trigger>
-              <Tooltip.Content
-                sideOffset={4}
-                class="z-30 rounded-lg border border-blue-700 bg-gradient-to-br from-blue-900 to-blue-950 px-3 py-2 text-xs font-medium text-white shadow-xl"
-              >
-                Edit Username
-                <Tooltip.Arrow class="fill-blue-900" />
-              </Tooltip.Content>
-            </Tooltip.Root>
-          </div>
-        </Tooltip.Provider>
-      </div>
-    {/if}
-  </div>
-
-  <div class="flex gap-1 rounded-full border border-blue-800/30 bg-blue-950/60 p-1">
-    {#each betModes as { value, label }}
-      <button
-        disabled={autoBetInterval !== null}
-        onclick={() => ($betMode = value)}
-        class={twMerge(
-          'flex-1 rounded-full py-2 text-sm font-medium text-white transition hover:not-disabled:bg-blue-700/50 active:not-disabled:bg-blue-600/50 disabled:cursor-not-allowed disabled:opacity-50',
-          $betMode === value && 'bg-blue-600/70 shadow-lg shadow-blue-600/20',
-        )}
+<div class="flex w-full flex-col gap-3">
+  <!-- Bet Amount Section with wooden style -->
+  <div>
+    <label for="betAmount" class="heading_text mb-2 block"> Bet Amount </label>
+    <div class="flex h-[36px] items-stretch gap-2">
+      <div
+        class="relative flex-1"
+        style={`background-image: url(${betBg}); background-size: cover; background-position: center;`}
       >
-        {label}
-      </button>
-    {/each}
-  </div>
-
-  <div class="relative">
-    <label
-      for="betAmount"
-      class="font-family: Hobo No2;
-      font-weight: 400;
-      font-style: Regular;
-      font-size: 20px;
-      leading-trim: NONE;
-      line-height: 100%;
-      letter-spacing: -0.24px;
-      "
-      >Bet Amount
-    </label>
-    <div class="flex h-[36px] items-stretch justify-between">
-      <div class="relative flex-1">
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2 bg-contain bg-center bg-no-repeat"
-          style={`background-image: url(${dollarSign});`}
-        ></div>
         <input
           id="betAmount"
           value={$betAmount}
           oninput={handleBetAmountChange}
-          disabled={autoBetInterval !== null}
+          disabled={$autoBetInterval !== null}
           type="number"
           min="0.01"
           step="0.01"
           inputmode="decimal"
           class={twMerge(
-            'w-full rounded-l-md border-2 border-blue-800/50 bg-blue-950/60 py-2 pr-2 pl-7 text-sm text-white transition-colors hover:cursor-pointer hover:not-disabled:border-blue-500 focus:border-blue-500 focus:outline-hidden  disabled:cursor-not-allowed disabled:opacity-50',
-            (isBetAmountNotPositive || isBetExceedBalance) &&
-              'border-red-500 hover:not-disabled:border-red-400 focus:border-red-400',
+            'bet_text no-spin relative z-10 h-full w-full rounded-md border-none bg-transparent px-3 pl-9 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+            (isBetAmountNotPositive || isBetExceedBalance) && 'text-red-600',
           )}
-          style={`background-image: url(${betBg}); background-repeat: no-repeat; background-position: right center; background-size: auto; background-color: transparent; width: 90%`}
+          style="justify-items: right; padding-right: 20px;"
         />
       </div>
-      <div class="flex" style="gap: 4px">
-        <button
-          disabled={autoBetInterval !== null}
-          onclick={() => {
-            $betAmount = parseFloat(($betAmount / 2).toFixed(2));
-          }}
-          class="flex h-[36px] w-[36px] touch-manipulation items-center justify-center bg-blue-800/60 bg-cover bg-center bg-no-repeat font-bold text-white diagonal-fractions transition-colors hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          1/2
-        </button>
-        <button
-          disabled={autoBetInterval !== null}
-          onclick={() => {
-            $betAmount = parseFloat(($betAmount * 2).toFixed(2));
-          }}
-          class="flex h-[36px] w-[36px] touch-manipulation items-center justify-center bg-blue-800/60 bg-cover bg-center bg-no-repeat text-sm font-bold text-white transition-colors hover:not-disabled:bg-blue-700 active:not-disabled:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          2×
-        </button>
-      </div>
+      <button
+        aria-label="half"
+        disabled={$autoBetInterval !== null}
+        onclick={() => {
+          $betAmount = parseFloat(($betAmount / 2).toFixed(2));
+        }}
+        class="flex items-center justify-center active:not-disabled:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+        style={`background-image: url(${halfNormalBg}); background-size: cover; background-position: center; width: 38.24px; margin-left: 12px;`}
+        onmouseover={(e) => (e.currentTarget.style.backgroundImage = `url(${halfHoverBg})`)}
+        onmouseout={(e) => (e.currentTarget.style.backgroundImage = `url(${halfNormalBg})`)}
+        onfocus={(e) => (e.currentTarget.style.backgroundImage = `url(${halfHoverBg})`)}
+        onblur={(e) => (e.currentTarget.style.backgroundImage = `url(${halfNormalBg})`)}
+      >
+      </button>
+      <button
+        aria-label="double"
+        disabled={$autoBetInterval !== null}
+        onclick={() => {
+          $betAmount = parseFloat(($betAmount * 2).toFixed(2));
+        }}
+        class="flex items-center justify-center active:not-disabled:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+        style={`background-image: url(${doubleNormalBg}); background-size: cover; background-position: center; width: 38.24px; height: 36px;`}
+        onmouseover={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleHoverBg})`)}
+        onmouseout={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleNormalBg})`)}
+        onfocus={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleHoverBg})`)}
+        onblur={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleNormalBg})`)}
+      >
+      </button>
     </div>
     {#if isBetAmountNotPositive}
-      <p class="absolute text-xs leading-5 text-red-400">This must be greater than 0.</p>
+      <p class="mt-1 text-xs font-bold text-red-300">Must be greater than 0</p>
     {:else if isBetExceedBalance}
-      <p class="absolute text-xs leading-5 text-red-400">Can't bet more than your balance!</p>
+      <p class="mt-1 text-xs font-bold text-red-300">Can't bet more than balance!</p>
     {/if}
   </div>
 
-  <div>
-    <label for="riskLevel" class="text-sm font-medium text-blue-200">Risk</label>
-    <Select
-      id="riskLevel"
-      bind:value={$riskLevel}
-      items={riskLevels}
-      disabled={hasOutstandingBalls || autoBetInterval !== null}
-    />
-  </div>
-
-  <div>
-    <label for="rowCount" class="text-sm font-medium text-blue-200">Rows</label>
-    <Select
-      id="rowCount"
-      bind:value={$rowCount}
-      items={rowCounts}
-      disabled={hasOutstandingBalls || autoBetInterval !== null}
-    />
-  </div>
-
-  {#if $betMode === BetMode.AUTO}
+  <!-- Risk, Rows, and # Bets in a grid -->
+  <div class={twMerge('grid gap-3', $betMode === BetMode.AUTO ? 'grid-cols-3' : 'grid-cols-2')}>
     <div>
-      <div class="flex items-center gap-1">
-        <label for="autoBetInput" class="text-sm font-medium text-blue-200">Number of Bets</label>
-        <Popover.Root>
-          <Popover.Trigger class="p-1">
-            <Question class="text-blue-300" weight="bold" />
-          </Popover.Trigger>
-          <Popover.Content
-            class="z-30 max-w-lg rounded-lg border border-blue-700 bg-gradient-to-br from-blue-900 to-blue-950 p-3 text-sm font-medium text-white drop-shadow-xl"
-          >
-            <p>Enter '0' for unlimited bets.</p>
-            <Popover.Arrow class="fill-blue-900" />
-          </Popover.Content>
-        </Popover.Root>
-      </div>
-      <div class="relative">
-        <input
-          id="autoBetInput"
-          value={autoBetInterval === null ? autoBetInput : autoBetsLeft ?? 0}
-          disabled={autoBetInterval !== null}
-          oninput={handleAutoBetInputChange}
-          type="number"
-          min="0"
-          inputmode="numeric"
-          class={twMerge(
-            'w-full rounded-md border-2 border-blue-800/50 bg-blue-950/60 py-2 pr-8 pl-3 text-sm text-white transition-colors hover:cursor-pointer hover:not-disabled:border-blue-500 focus:border-blue-500 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
-            isAutoBetInputNotPositive && 'border-red-500 hover:border-red-400 focus:border-red-400',
-          )}
-        />
-        {#if autoBetInput === 0}
-          <Infinity class="absolute top-3 right-3 size-4 text-blue-400" weight="bold" />
+      <label for="riskLevel" class="heading_text mb-1 block">Risk</label>
+      <Select
+        id="riskLevel"
+        bind:value={$riskLevel}
+        items={riskLevels}
+        disabled={hasOutstandingBalls || $autoBetInterval !== null}
+      />
+    </div>
+
+    <div>
+      <label for="rowCount" class="heading_text mb-1 block">Rows</label>
+      <Select
+        id="rowCount"
+        bind:value={$rowCount}
+        items={rowCounts}
+        disabled={hasOutstandingBalls || $autoBetInterval !== null}
+      />
+    </div>
+
+    {#if $betMode === BetMode.AUTO}
+      <div>
+        <div class="mb-1 flex items-center gap-1">
+          <label for="autoBetInput" class="heading_text block"># Bets</label>
+          <Popover.Root>
+            <Popover.Trigger class="p-0.5">
+              <Question class="size-3 text-amber-700" weight="bold" />
+            </Popover.Trigger>
+            <Popover.Content
+              class="z-30 max-w-xs rounded-lg border-2 border-amber-600 bg-gradient-to-b from-amber-800 to-amber-900 p-3 text-sm font-bold text-amber-100 shadow-xl"
+            >
+              <p>Enter '0' for unlimited bets.</p>
+              <Popover.Arrow class="fill-amber-800" />
+            </Popover.Content>
+          </Popover.Root>
+        </div>
+        <div
+          class="relative h-[36px]"
+          style={`background-image: url(${autoBetInputBg}); background-size: cover; background-position: center;`}
+        >
+          <input
+            id="autoBetInput"
+            value={$autoBetInterval === null ? autoBetInput : autoBetsLeft ?? 0}
+            disabled={$autoBetInterval !== null}
+            oninput={handleAutoBetInputChange}
+            type="number"
+            min="0"
+            inputmode="numeric"
+            class={twMerge(
+              'select_text no-spin relative z-10 h-full w-full rounded-md border-none bg-transparent px-3 pr-8 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+              isAutoBetInputNotPositive && 'border-red-500',
+            )}
+          />
+          {#if autoBetInput === 0}
+            <img
+              src={infinitySymbol}
+              alt="infinity"
+              class="absolute top-1/2 right-2 size-5 -translate-y-1/2"
+            />
+          {/if}
+        </div>
+        {#if isAutoBetInputNotPositive}
+          <p class="mt-0.5 text-xs font-bold text-red-300">Must be ≥ 0</p>
         {/if}
       </div>
-      {#if isAutoBetInputNotPositive}
-        <p class="text-xs leading-5 text-red-400">This must be greater than or equal to 0.</p>
-      {/if}
-    </div>
-  {/if}
+    {/if}
+  </div>
 
-  {#if $betMode === BetMode.AUTO}
+  <!-- START Button and Tasks Heart on same row -->
+  <div class="flex items-center justify-around" style="padding: 0 20px">
+    <!-- Tasks Heart Button -->
     <button
-      onclick={handleBetClick}
-      disabled={$plinkoEngine === null ||
-        isBetAmountNotPositive ||
-        isBetExceedBalance ||
-        isAutoBetInputNotPositive}
-      class={twMerge(
-        'touch-manipulation rounded-lg bg-gradient-to-r from-emerald-500 to-green-500 py-3 font-semibold text-white shadow-lg shadow-emerald-500/30 transition-all hover:from-emerald-400 hover:to-green-400 hover:shadow-emerald-400/40 active:scale-95 disabled:from-neutral-700 disabled:to-neutral-600 disabled:text-neutral-400 disabled:shadow-none',
-        autoBetInterval !== null &&
-          'from-yellow-500 to-amber-500 shadow-yellow-500/30 hover:from-yellow-400 hover:to-amber-400',
-      )}
+      onclick={() => (activeTab = 'tasks')}
+      class="flex-shrink-0 transition hover:scale-105 active:scale-95"
+      title="View Tasks"
+      aria-label="View Tasks"
     >
-      {#if autoBetInterval === null}
-        Start Autobet
-      {:else}
-        Stop Autobet
-      {/if}
+      <img src={heartIcon} alt="Tasks" class="h-14 w-auto" />
     </button>
-  {/if}
 
-  <div class="mt-auto pt-5">
-    <div class="flex items-center gap-4 border-t border-blue-800/40 pt-3">
-      <Tooltip.Provider delayDuration={0} disableCloseOnTriggerClick>
-        <!-- Live Stats Button -->
-        <Tooltip.Root>
-          <Tooltip.Trigger
-            onclick={() => ($isLiveStatsOpen = !$isLiveStatsOpen)}
-            class={twMerge(
-              'rounded-full p-2 text-blue-300 transition hover:bg-blue-800/50 active:bg-blue-700/50',
-              $isLiveStatsOpen && 'bg-blue-800/50 text-blue-100',
-            )}
-          >
-            <ChartLine class="size-6" weight="bold" />
-          </Tooltip.Trigger>
-          <Tooltip.Content
-            forceMount
-            sideOffset={4}
-            class="z-30 max-w-lg rounded-lg border border-blue-700 bg-gradient-to-br from-blue-900 to-blue-950 p-3 text-sm font-medium text-white drop-shadow-xl"
-          >
-            {#snippet child({ wrapperProps, props, open })}
-              {#if open}
-                <div {...wrapperProps}>
-                  <div {...props} transition:flyAndScale>
-                    <Tooltip.Arrow class="fill-blue-900" />
-                    <p>{$isLiveStatsOpen ? 'Close' : 'Open'} Live Stats</p>
-                  </div>
-                </div>
-              {/if}
-            {/snippet}
-          </Tooltip.Content>
-        </Tooltip.Root>
-      </Tooltip.Provider>
-    </div>
+    {#if $betMode === BetMode.AUTO}
+      <button
+        onclick={handleBetClick}
+        disabled={$plinkoEngine === null ||
+          isBetAmountNotPositive ||
+          isBetExceedBalance ||
+          isAutoBetInputNotPositive}
+        class="transition-transform active:not-disabled:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+        style="background-image: url({startButton}); background-size: contain; background-repeat: no-repeat; background-position: center; height: 70px; width: 240px;"
+      >
+        <span class="sr-only">
+          {#if $autoBetInterval === null}
+            Start
+          {:else}
+            Stop
+          {/if}
+        </span>
+      </button>
+    {:else}
+      <button
+        onclick={() => $plinkoEngine?.dropBall()}
+        disabled={$plinkoEngine === null || isBetAmountNotPositive || isBetExceedBalance}
+        class="transition-transform active:not-disabled:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+        style="background-image: url({startButton}); background-size: contain; background-repeat: no-repeat; background-position: center; height: 63px; width: 240px;"
+      >
+        <span class="sr-only">Start</span>
+      </button>
+    {/if}
   </div>
 </div>
