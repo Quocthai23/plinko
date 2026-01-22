@@ -11,19 +11,9 @@
     betMode,
     autoBetInterval,
   } from '$lib/stores/game';
-  import { isLiveStatsOpen } from '$lib/stores/layout';
-  import { username, updateUsername, updateRandomUsername } from '$lib/stores/wallet';
   import { BetMode, RiskLevel } from '$lib/types';
-  import { flyAndScale } from '$lib/utils/transitions';
   import { Popover, Tooltip } from 'bits-ui';
-  import ChartLine from 'phosphor-svelte/lib/ChartLine';
-  import Infinity from 'phosphor-svelte/lib/Infinity';
   import Question from 'phosphor-svelte/lib/Question';
-  import User from 'phosphor-svelte/lib/User';
-  import Check from 'phosphor-svelte/lib/Check';
-  import Pencil from 'phosphor-svelte/lib/Pencil';
-  import Shuffle from 'phosphor-svelte/lib/Shuffle';
-  import X from 'phosphor-svelte/lib/X';
   import type { FormEventHandler } from 'svelte/elements';
   import { twMerge } from 'tailwind-merge';
   import betBg from '$lib/assets/bet-input-bg.png';
@@ -35,6 +25,8 @@
   import infinitySymbol from '$lib/assets/infinity.svg';
   import heartIcon from '$lib/assets/heart-icon.png';
   import startButton from '$lib/assets/start-button.png';
+  import stopButton from '$lib/assets/stop-button.png';
+  import { isTaskListOpen } from '$lib/stores/layout';
 
   // Props
   let { activeTab = $bindable() }: { activeTab?: 'game' | 'tasks' } = $props();
@@ -107,11 +99,15 @@
     }
   };
 
-  function handleBetClick() {
+  function handleAutoBetClick(e: Event) {
+    const button = e.currentTarget as HTMLButtonElement;
     if ($autoBetInterval === null) {
+      e.preventDefault();
+      button.style.backgroundImage = `url(${stopButton})`;
       autoBetsLeft = autoBetInput === 0 ? null : autoBetInput;
       $autoBetInterval = setInterval(autoBetDropBall, autoBetIntervalMs);
     } else if ($autoBetInterval !== null) {
+      button.style.backgroundImage = `url(${startButton})`;
       resetAutoBetInterval();
     }
   }
@@ -147,7 +143,7 @@
           step="0.01"
           inputmode="decimal"
           class={twMerge(
-            'bet_text no-spin relative z-10 h-full w-full rounded-md border-none bg-transparent px-3 pl-9 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+            'bet_text no-spin relative z-10 h-full w-full rounded-md border-none bg-transparent px-3 pl-9 transition-colors focus:outline-none disabled:opacity-50',
             (isBetAmountNotPositive || isBetExceedBalance) && 'text-red-600',
           )}
           style="justify-items: right; padding-right: 20px;"
@@ -159,7 +155,7 @@
         onclick={() => {
           $betAmount = parseFloat(($betAmount / 2).toFixed(2));
         }}
-        class="flex items-center justify-center active:not-disabled:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+        class="active:not-disabled:scale-95 flex items-center justify-center disabled:opacity-50"
         style={`background-image: url(${halfNormalBg}); background-size: cover; background-position: center; width: 38.24px; margin-left: 12px;`}
         onmouseover={(e) => (e.currentTarget.style.backgroundImage = `url(${halfHoverBg})`)}
         onmouseout={(e) => (e.currentTarget.style.backgroundImage = `url(${halfNormalBg})`)}
@@ -173,7 +169,7 @@
         onclick={() => {
           $betAmount = parseFloat(($betAmount * 2).toFixed(2));
         }}
-        class="flex items-center justify-center active:not-disabled:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+        class="active:not-disabled:scale-95 flex items-center justify-center disabled:opacity-50"
         style={`background-image: url(${doubleNormalBg}); background-size: cover; background-position: center; width: 38.24px; height: 36px;`}
         onmouseover={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleHoverBg})`)}
         onmouseout={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleNormalBg})`)}
@@ -240,7 +236,7 @@
             min="0"
             inputmode="numeric"
             class={twMerge(
-              'select_text no-spin relative z-10 h-full w-full rounded-md border-none bg-transparent px-3 pr-8 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+              'select_text no-spin relative z-10 h-full w-full rounded-md border-none bg-transparent px-3 pr-8 transition-colors focus:outline-none disabled:opacity-50',
               isAutoBetInputNotPositive && 'border-red-500',
             )}
           />
@@ -248,7 +244,7 @@
             <img
               src={infinitySymbol}
               alt="infinity"
-              class="absolute top-1/2 right-2 size-5 -translate-y-1/2"
+              class="absolute right-2 top-1/2 size-5 -translate-y-1/2"
             />
           {/if}
         </div>
@@ -263,7 +259,7 @@
   <div class="flex items-center justify-around" style="padding: 0 20px">
     <!-- Tasks Heart Button -->
     <button
-      onclick={() => (activeTab = 'tasks')}
+      onclick={() => ($isTaskListOpen = true)}
       class="flex-shrink-0 transition hover:scale-105 active:scale-95"
       title="View Tasks"
       aria-label="View Tasks"
@@ -273,13 +269,13 @@
 
     {#if $betMode === BetMode.AUTO}
       <button
-        onclick={handleBetClick}
+        onclick={handleAutoBetClick}
         disabled={$plinkoEngine === null ||
           isBetAmountNotPositive ||
           isBetExceedBalance ||
           isAutoBetInputNotPositive}
-        class="transition-transform active:not-disabled:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-        style="background-image: url({startButton}); background-size: contain; background-repeat: no-repeat; background-position: center; height: 70px; width: 240px;"
+        class="active:not-disabled:scale-95 transition-transform disabled:opacity-50"
+        style="background-image: url({startButton}); background-size: contain; background-repeat: no-repeat; background-position: center; height: 63px; width: 240px;"
       >
         <span class="sr-only">
           {#if $autoBetInterval === null}
@@ -293,7 +289,7 @@
       <button
         onclick={() => $plinkoEngine?.dropBall()}
         disabled={$plinkoEngine === null || isBetAmountNotPositive || isBetExceedBalance}
-        class="transition-transform active:not-disabled:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+        class="active:not-disabled:scale-95 transition-transform disabled:opacity-50"
         style="background-image: url({startButton}); background-size: contain; background-repeat: no-repeat; background-position: center; height: 63px; width: 240px;"
       >
         <span class="sr-only">Start</span>

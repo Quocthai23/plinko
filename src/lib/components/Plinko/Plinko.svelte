@@ -55,40 +55,54 @@
   function handleCanvasMouseUp() {
     clearInterval(intervalID);
   }
+
+  function handleCanvasMouseOut() {
+    clearInterval(intervalID);
+  }
 </script>
 
-<div class="relative">
+<div class="relative select-none">
   <div class="mx-auto" style:max-width={`${WIDTH}px`}>
     <!-- FATE Banner - Outside canvas -->
-    <img src={fateBanner} alt="FATE" class="block w-full" style="height: auto;" />
+    <img
+      src={fateBanner}
+      alt="FATE"
+      class="pointer-events-none w-full"
+      style="position: relative; top: 4px;"
+    />
 
     <!-- Top Strip Border - Outside canvas -->
-    <img src={stripBorder} alt="" class="block w-full" style="height: auto;" />
+    <img
+      src={stripBorder}
+      alt=""
+      class="pointer-events-none w-full"
+      style="position: relative; top: 2px;"
+    />
   </div>
 
   <!-- Main Plinko Canvas Area with Side Borders -->
   <div
     class="relative"
-    style={`background-image: url(${plinkoBg}); background-size: cover; background-position: center;`}
+    style={`background-image: url(${plinkoBg}); background-size: contain; background-position: left`}
   >
     <div class="mx-auto flex" style:max-width={`${WIDTH}px`}>
       <!-- Left Side Border -->
       <div class="relative flex-shrink-0">
-        <img src={sideBorder} alt="" class="h-full w-auto" />
+        <img src={sideBorder} alt="" class="pointer-events-none h-full w-auto" />
 
         <!-- Mode Indicator Badge - On top of left sidebar -->
-        <div class="absolute top-0 left-9 z-20 -translate-x-1/2">
+        <div class="absolute left-9 top-0 z-20 -translate-x-1/2">
           <button
             onclick={(e) => {
               e.stopPropagation();
               $betMode = $betMode === BetMode.MANUAL ? BetMode.AUTO : BetMode.MANUAL;
             }}
             disabled={$autoBetInterval !== null}
-            class="flex size-16 items-center justify-center rounded-lg transition hover:from-yellow-300 hover:to-yellow-400 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            class="flex size-16 items-center justify-center rounded-lg transition hover:from-yellow-300 hover:to-yellow-400 active:scale-95 disabled:cursor-not-allowed"
             style={`background-image: url(${changeModeBg}); background-size: cover; background-position: center;`}
           >
             <span
-              class="change_mode_text text-lg font-black tracking-wide text-green-900 uppercase"
+              class="change_mode_text text-lg font-black uppercase tracking-wide text-green-900"
             >
               {$betMode === BetMode.MANUAL ? 'Man' : 'Auto'}
             </span>
@@ -107,16 +121,18 @@
           onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && handleBetClick()}
           onmousedown={handleCanvasMouseDown}
           onmouseup={handleCanvasMouseUp}
+          onmouseout={handleCanvasMouseOut}
+          onblur={handleCanvasMouseOut}
         >
           {#if $plinkoEngine === null}
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
               <CircleNotch class="size-20 animate-spin text-slate-600" weight="bold" />
             </div>
           {/if}
 
           {#if $betMode === BetMode.MANUAL && !hasInteracted}
             <div
-              class="pointer-events-none absolute top-24 left-1/2 z-10 -translate-x-1/2 animate-bounce"
+              class="pointer-events-none absolute left-1/2 top-24 z-10 -translate-x-1/2 animate-bounce"
             >
               <div
                 class="flex items-center gap-2 rounded-full border-2 border-blue-400/50 bg-blue-900/90 px-4 py-2 shadow-lg shadow-blue-900/50 backdrop-blur-sm"
@@ -136,23 +152,28 @@
           </canvas>
         </div>
         <BinsRow />
-        <div
-          class="absolute top-1/2 right-[2%] -translate-y-1/2"
+        <!-- <div
+          class="absolute right-[2%] top-1/2 -translate-y-1/2"
           style="transform-origin: right center; background: transparent;"
         >
           <LastWins />
-        </div>
+        </div> -->
       </div>
 
       <!-- Right Side Border -->
       <div class="flex-shrink-0">
-        <img src={sideBorder} alt="" class="h-full w-auto" style="transform: scaleX(-1);" />
+        <img
+          src={sideBorder}
+          alt=""
+          class="pointer-events-none h-full w-auto"
+          style="transform: scaleX(-1);"
+        />
       </div>
     </div>
   </div>
 
   <!-- Bottom Strip Border - Outside canvas -->
   <div class="mx-auto" style:max-width={`${WIDTH}px`}>
-    <img src={stripBorder} alt="" class="block w-full" style="height: auto;" />
+    <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
   </div>
 </div>

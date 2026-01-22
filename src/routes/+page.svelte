@@ -13,9 +13,6 @@
   import { onMount } from 'svelte';
   import ShareNetwork from 'phosphor-svelte/lib/ShareNetwork';
   import Camera from 'phosphor-svelte/lib/Camera';
-  import Gear from 'phosphor-svelte/lib/Gear';
-  import Trophy from 'phosphor-svelte/lib/Trophy';
-  import X from 'phosphor-svelte/lib/X';
   import { balance, hasActiveBalls, sessionProfit } from '$lib/stores/game';
   import { username, userId } from '$lib/stores/wallet';
   import { leaderboard } from '$lib/stores/leaderboard';
@@ -25,13 +22,20 @@
   import musicOnIcon from '$lib/assets/mson-button.png';
   import musicOffIcon from '$lib/assets/msoff-button.png';
   import nameTag from '$lib/assets/name-tag.png';
+  import rankBanner from '$lib/assets/rank-banner.png';
+  import bottomBorder from '$lib/assets/bottom-border.png';
+  import stripBorder from '$lib/assets/strip-border.png';
+  import { isLeaderboardsOpen, isTaskListOpen } from '$lib/stores/layout';
+  import taskBanner from '$lib/assets/task-banner.png';
+  import starBanner from '$lib/assets/star-banner.png';
+  import snapshotBanner from '$lib/assets/snapshot-banner.png';
+  import snapshotBottomBar from '$lib/assets/snapshot-bottom-bar.png';
 
   let activeTab = $state<'game' | 'tasks'>('game');
   let isCapturing = $state(false);
   let snapshotImage = $state<string | null>(null);
   let showSnapshotModal = $state(false);
   let shareCardElement = $state<HTMLElement | null>(null);
-  let showLeaderboardModal = $state(false);
   let isMusicOn = $state(true);
 
   // Get user's rank from leaderboard
@@ -41,10 +45,18 @@
   };
 
   const takeSnapshot = async () => {
-    if (isCapturing || !shareCardElement) return;
+    if (isCapturing) return;
 
     try {
       isCapturing = true;
+      showSnapshotModal = true;
+
+      // Wait for modal to render
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      if (!shareCardElement) {
+        throw new Error('ShareCard element not found');
+      }
 
       const result = await snapshotShareCard(shareCardElement, {
         username: $username,
@@ -52,10 +64,10 @@
       });
 
       snapshotImage = result.imageUrl;
-      showSnapshotModal = true;
     } catch (error) {
       console.error('Failed to take snapshot:', error);
       alert('Failed to take snapshot. Please try again.');
+      showSnapshotModal = false;
     } finally {
       isCapturing = false;
     }
@@ -179,7 +191,7 @@
             <img src={cameraIcon} alt="Snapshot" class="size-10" />
           </button>
           <button
-            onclick={() => (showLeaderboardModal = true)}
+            onclick={() => ($isLeaderboardsOpen = true)}
             class="rounded-lg bg-transparent transition hover:-translate-y-0.5 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             title="Leaderboard"
           >
@@ -205,7 +217,7 @@
     <main class="relative z-0 flex flex-1 flex-col overflow-y-auto px-3 pb-4">
       <div class="mx-auto flex w-full max-w-md flex-col gap-3">
         <!-- Plinko Game Board -->
-        <div class="game-container overflow-hidden rounded-lg shadow-xl">
+        <div class="game-container overflow-hidden rounded-lg">
           <Plinko />
         </div>
 
@@ -215,64 +227,147 @@
         </div>
       </div>
     </main>
-  {:else}
-    <!-- Tasks Tab -->
-    <div class="relative z-0 flex flex-1 flex-col overflow-y-auto bg-[#5DCCF4] px-3 pt-4 pb-4">
-      <div class="mx-auto w-full max-w-md">
-        <button
-          onclick={() => (activeTab = 'game')}
-          class="mb-4 flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 font-bold text-amber-900 shadow-md transition hover:bg-amber-400"
-        >
-          ← Back to Game
-        </button>
-        <Tasks />
-      </div>
-    </div>
   {/if}
 
   <LiveStatsWindow />
 
-  <!-- Mobile Leaderboard Modal -->
-  {#if showLeaderboardModal}
+  {#if $isTaskListOpen}
+    <!-- Tasks Tab -->
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-      onclick={() => (showLeaderboardModal = false)}
+      onclick={() => ($isTaskListOpen = false)}
+    >
+      <div
+        class="w-full overflow-y-auto rounded-xl bg-transparent"
+        onclick={(e) => e.stopPropagation()}
+      >
+        <div class="relative select-none">
+          <div class="mx-auto" style:max-width={`390px`}>
+            <img
+              src={taskBanner}
+              alt="Tasks"
+              class="pointer-events-none w-full"
+              style="position: relative; top: 4px;"
+            />
+          </div>
+          <div class="mx-auto" style:max-width={`450px`}>
+            <!-- Top Strip Border - Outside canvas -->
+            <img
+              src={stripBorder}
+              alt=""
+              class="pointer-events-none w-full"
+              style="position: relative; top: 2px;"
+            />
+          </div>
+        </div>
+        <!-- <button
+          onclick={() => ($isTaskListOpen = false)}
+          class="mb-4 flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 font-bold text-amber-900 shadow-md transition hover:bg-amber-400"
+        >
+          ← Back to Game
+        </button> -->
+        <div style:max-width={`450px`} class="mx-auto">
+          <Tasks />
+        </div>
+        <div class="mx-auto" style:max-width={`450px`}>
+          <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
+        </div>
+        <div class="mx-auto" style:max-width={`450px`}>
+          <img src={bottomBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
+        </div>
+      </div>
+    </div>
+  {/if}
+
+  <!-- Mobile Leaderboard Modal -->
+  {#if $isLeaderboardsOpen}
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      onclick={() => ($isLeaderboardsOpen = false)}
     >
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
-        class="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-xl bg-slate-900 shadow-2xl"
+        class="w-full max-w-md overflow-y-auto rounded-xl bg-transparent"
         onclick={(e) => e.stopPropagation()}
       >
-        <div
-          class="sticky top-0 z-10 flex items-center justify-between border-b border-blue-800/30 bg-blue-950/95 px-4 py-3 backdrop-blur-sm"
-        >
-          <h3 class="text-lg font-bold text-white">Leaderboard</h3>
-          <button
-            onclick={() => (showLeaderboardModal = false)}
-            class="text-slate-400 transition hover:text-white"
-          >
-            <X class="size-6" weight="bold" />
-          </button>
+        <div class="relative select-none">
+          <div class="mx-auto" style:max-width={`400px`}>
+            <!-- FATE Banner - Outside canvas -->
+            <img
+              src={rankBanner}
+              alt="FATE"
+              class="pointer-events-none w-full"
+              style="position: relative; top: 4px;"
+            />
+
+            <!-- Top Strip Border - Outside canvas -->
+            <img
+              src={stripBorder}
+              alt=""
+              class="pointer-events-none w-full"
+              style="position: relative; top: 2px;"
+            />
+          </div>
         </div>
-        <div class="p-4">
+        <div style:max-width={`400px`} class="mx-auto">
           <Leaderboard />
+        </div>
+        <div class="mx-auto" style:max-width={`400px`}>
+          <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
+        </div>
+        <div class="mx-auto" style:max-width={`400px`}>
+          <img src={bottomBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
         </div>
       </div>
     </div>
   {/if}
 
   <!-- Off-screen ShareCard for snapshot capture -->
-  <div class="fixed top-0 left-[-9999px]">
-    <div bind:this={shareCardElement}>
-      <ShareCard username={$username} profit={$sessionProfit} rank={getUserRank()} />
+  <div class="fixed left-[-9999px] top-0">
+    <div bind:this={shareCardElement} style:max-width={`370px`}>
+      <div class="relative select-none">
+        <div class="mx-auto" style:max-width={`350px`}>
+          <!-- Snapshot Banner -->
+          <img
+            src={snapshotBanner}
+            alt="snapshot banner"
+            class="pointer-events-none w-full"
+            style="position: relative; top: 4px;"
+          />
+        </div>
+      </div>
+      <!-- ShareCard -->
+      <div style:max-width={`370px`} class="mx-auto">
+        <ShareCard
+          username={$username}
+          profit={$sessionProfit}
+          rank={getUserRank()}
+          onDownload={downloadSnapshot}
+          onShare={shareSnapshot}
+          onClose={closeSnapshotModal}
+        />
+      </div>
+      <div class="mx-auto" style:max-width={`370px`}>
+        <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
+      </div>
+      <div class="mx-auto" style:max-width={`400px`}>
+        <img
+          src={snapshotBottomBar}
+          alt=""
+          class="pointer-events-none w-full"
+          style="height: auto;"
+        />
+      </div>
     </div>
   </div>
 
   <!-- Snapshot Modal -->
-  {#if showSnapshotModal && snapshotImage}
+  {#if showSnapshotModal}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
@@ -282,41 +377,37 @@
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
-        class="relative w-full max-w-[420px] overflow-hidden rounded-xl bg-slate-900 shadow-2xl"
+        class="w-full max-w-md overflow-y-auto rounded-xl bg-transparent"
         onclick={(e) => e.stopPropagation()}
       >
-        <!-- Header -->
-        <div
-          class="flex items-center justify-between border-b border-blue-800/30 bg-blue-950/50 px-6 py-4"
-        >
-          <h3 class="text-xl font-bold text-white">Your Snapshot</h3>
-          <button
-            onclick={closeSnapshotModal}
-            class="text-slate-400 transition hover:text-white"
-            aria-label="Close"
-          >
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
+        <div class="relative select-none">
+          <div class="mx-auto" style:max-width={`350px`}>
+            <!-- Snapshot Banner -->
+            <img
+              src={snapshotBanner}
+              alt="snapshot banner"
+              class="pointer-events-none w-full"
+              style="position: relative; top: 4px;"
+            />
+          </div>
         </div>
-
-        <!-- Image Preview -->
-        <div class="max-h-[60vh] overflow-auto bg-slate-950/50 p-6">
-          <img
-            src={snapshotImage}
-            alt="Snapshot preview"
-            class="mx-auto max-h-[55vh] max-w-full rounded-lg object-contain shadow-xl"
+        <!-- Always show live ShareCard -->
+        <div style:max-width={`370px`} class="mx-auto">
+          <ShareCard
+            username={$username}
+            profit={$sessionProfit}
+            rank={getUserRank()}
+            onDownload={downloadSnapshot}
+            onShare={shareSnapshot}
+            onClose={closeSnapshotModal}
           />
         </div>
+        <div class="mx-auto" style:max-width={`370px`}>
+          <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
+        </div>
 
-        <!-- Actions -->
-        <div class="flex flex-col gap-3 border-t border-blue-800/30 bg-blue-950/50 px-6 py-4">
+        <!-- Download and Share buttons -->
+        <!-- <div class="mx-auto flex gap-3 px-6 py-4" style:max-width={`370px`}>
           <button
             onclick={downloadSnapshot}
             class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
@@ -331,6 +422,14 @@
             <ShareNetwork class="size-5" weight="fill" />
             Share
           </button>
+        </div> -->
+        <div class="mx-auto" style:max-width={`400px`}>
+          <img
+            src={snapshotBottomBar}
+            alt=""
+            class="pointer-events-none w-full"
+            style="height: auto;"
+          />
         </div>
       </div>
     </div>
