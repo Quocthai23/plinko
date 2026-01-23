@@ -72,12 +72,12 @@ class PlinkoEngine {
    */
   private pinsLastRowXCoords: number[] = [];
 
-  static WIDTH = 760;
-  static HEIGHT = 560;
+  static WIDTH = 720;
+  static HEIGHT = 680;
 
-  private static PADDING_X = 52;
-  private static PADDING_TOP = 36;
-  private static PADDING_BOTTOM = 28;
+  private static PADDING_X = 20;
+  private static PADDING_TOP = 60;
+  private static PADDING_BOTTOM = 30;
 
   private static PIN_CATEGORY = 0x0001;
   private static BALL_CATEGORY = 0x0002;
@@ -95,9 +95,6 @@ class PlinkoEngine {
       8: 0.0395,
       9: 0.041,
       10: 0.038,
-      11: 0.0355,
-      12: 0.0414,
-      13: 0.0437,
     },
   };
 
@@ -124,6 +121,7 @@ class PlinkoEngine {
         timeScale: 1,
       },
     });
+    this.engine.gravity.y = 1.8;
     this.render = Matter.Render.create({
       engine: this.engine,
       canvas: this.canvas,
@@ -230,7 +228,7 @@ class PlinkoEngine {
   }
 
   private get pinRadius(): number {
-    return (24 - this.rowCount) / 2;
+    return 8;
   }
 
   /**
@@ -329,8 +327,8 @@ class PlinkoEngine {
           render: {
             sprite: {
               texture: pegBg,
-              xScale: 1.2,
-              yScale: 1.2,
+              xScale: 1.8,
+              yScale: 1.8,
             },
           },
           collisionFilter: {

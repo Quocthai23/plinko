@@ -60,22 +60,20 @@
 </script>
 
 <!-- Height clamping in mobile: From 10px at 370px viewport width to 16px at 600px viewport width -->
-<div class="flex h-[clamp(10px,0.352px+2.609vw,16px)] w-full justify-center lg:h-7">
+<div class="flex h-6 w-full justify-center lg:h-8"> 
   {#if $plinkoEngine}
-    <div class="flex gap-[1%]" style:width={`${($plinkoEngine.binsWidthPercentage ?? 0) * 100}%`}>
-      {#each binPayouts[$rowCount][$riskLevel] as payout, binIndex}
-        <!-- Font-size clamping:
-              - Mobile (< 1024px): From 6px at 370px viewport width to 8px at 600px viewport width
-              - Desktop (>= 1024px): From 10px at 1024px viewport width to 12px at 1100px viewport width
-         -->
+    {#each binPayouts[$rowCount][$riskLevel] as payout, binIndex}
         <div
           use:initAnimation
-          class="bin_text flex min-w-0 flex-1 items-center justify-center rounded-xs text-[clamp(6px,2.784px+0.87vw,8px)] font-bold text-gray-950 shadow-[0_2px_var(--shadow-color)] lg:text-[clamp(10px,-16.944px+1.632vw,12px)] lg:shadow-[0_3px_var(--shadow-color)]"
-          style="background-image: url({binBg}); background-size: cover; background-repeat: no-repeat; background-position: center;"
+          class="bin_text flex min-w-0 flex-1 items-center justify-center rounded-xs 
+                 text-xs sm:text-sm font-bold text-gray-950 
+                 shadow-[0_2px_var(--shadow-color)] 
+                 lg:text-lg lg:shadow-[0_3px_var(--shadow-color)]" 
+          style="background-image: url({binBg});
+                 background-size: cover; background-repeat: no-repeat; background-position: center;"
         >
           {payout}
         </div>
       {/each}
-    </div>
-  {/if}
+    {/if}
 </div>

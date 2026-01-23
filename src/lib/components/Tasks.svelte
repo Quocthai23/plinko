@@ -1,10 +1,5 @@
 <script lang="ts">
   import { balance } from '$lib/stores/game';
-  import Check from 'phosphor-svelte/lib/Check';
-  import GlobeHemisphereWest from 'phosphor-svelte/lib/GlobeHemisphereWest';
-  import TelegramLogo from 'phosphor-svelte/lib/TelegramLogo';
-  import BookOpen from 'phosphor-svelte/lib/BookOpen';
-  import TwitterLogo from 'phosphor-svelte/lib/TwitterLogo';
   import { onDestroy } from 'svelte';
   import taskSideBorder from '$lib/assets/task-side-border.png';
   import taskTopBorder from '$lib/assets/task-top-border.png';
@@ -181,7 +176,7 @@
                         class="task_reward"
                         style="padding: 10px 5px; min-width: 80px; background: #400900; border-radius: 8px;"
                       >
-                        <span>+${task.reward}</span>
+                        <span>${task.reward}</span>
                       </div>
                     </div>
                   {/if}

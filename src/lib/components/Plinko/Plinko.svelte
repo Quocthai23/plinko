@@ -102,7 +102,7 @@
             style={`background-image: url(${changeModeBg}); background-size: cover; background-position: center;`}
           >
             <span
-              class="change_mode_text text-lg font-black uppercase tracking-wide text-green-900"
+              class="change_mode_text inline-flex items-center justify-center w-[40px] text-[28px] tracking-tight text-[#40d600] font-bold [-webkit-text-stroke:0.5px_black]"
             >
               {$betMode === BetMode.MANUAL ? 'Man' : 'Auto'}
             </span>

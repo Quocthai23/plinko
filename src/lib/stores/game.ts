@@ -36,7 +36,7 @@ export const hasActiveBalls = derived(betAmountOfExistingBalls, ($betAmountOfExi
   return Object.keys($betAmountOfExistingBalls).length > 0;
 });
 
-export const rowCount = writable<RowCount>(13);
+export const rowCount = writable<RowCount>(10);
 
 export const riskLevel = writable<RiskLevel>(RiskLevel.MEDIUM);
 
