@@ -13,14 +13,16 @@
   import { onMount } from 'svelte';
   import ShareNetwork from 'phosphor-svelte/lib/ShareNetwork';
   import Camera from 'phosphor-svelte/lib/Camera';
-  import { balance, hasActiveBalls, sessionProfit } from '$lib/stores/game';
+  import { balance, hasActiveBalls, sessionProfit, isGameStarted } from '$lib/stores/game';
   import { username, userId } from '$lib/stores/wallet';
   import { leaderboard } from '$lib/stores/leaderboard';
+  import { isSoundEnabled } from '$lib/stores/settings';
   import background from '$lib/assets/bg.svg';
   import cameraIcon from '$lib/assets/snapshot-button.png';
   import leaderboardIcon from '$lib/assets/leaderboard-button.png';
   import musicOnIcon from '$lib/assets/mson-button.png';
   import musicOffIcon from '$lib/assets/msoff-button.png';
+  import startButtonIcon from '$lib/assets/start-button.png';
   import nameTag from '$lib/assets/name-tag.png';
   import rankBanner from '$lib/assets/rank-banner.png';
   import bottomBorder from '$lib/assets/bottom-border.png';
@@ -36,7 +38,6 @@
   let snapshotImage = $state<string | null>(null);
   let showSnapshotModal = $state(false);
   let shareCardElement = $state<HTMLElement | null>(null);
-  let isMusicOn = $state(true);
 
   // Get user's rank from leaderboard
   const getUserRank = (): number | null => {
@@ -66,7 +67,7 @@
       snapshotImage = result.imageUrl;
     } catch (error) {
       console.error('Failed to take snapshot:', error);
-      alert('Failed to take snapshot. Please try again.');
+      // alert('Failed to take snapshot. Please try again.');
       showSnapshotModal = false;
     } finally {
       isCapturing = false;
@@ -90,8 +91,8 @@
       const file = new File([blob], `plinko-highscore-${Date.now()}.png`, { type: 'image/png' });
 
       const shareData = {
-        title: 'Plinko Game 🎯',
-        text: `${$username} made ${$sessionProfit >= 0 ? '+' : ''}$${$sessionProfit.toFixed(2)} in Plinko! 🎮`,
+        title: 'Plinko Game 🎰',
+        text: `${$username} made ${$sessionProfit >= 0 ? '+' : ''}$${$sessionProfit.toFixed(2)} in Plinko! 🚀`,
         files: [file],
       };
 
@@ -99,13 +100,11 @@
         await navigator.share(shareData);
       } else {
         downloadSnapshot();
-        alert('📱 Sharing not supported on this device. Image downloaded instead!');
       }
     } catch (error) {
       if (error instanceof Error && error.name !== 'AbortError') {
         console.error('Error sharing:', error);
         downloadSnapshot();
-        alert('Unable to share. Image downloaded instead.');
       }
     }
   };
@@ -115,40 +114,12 @@
     snapshotImage = null;
   };
 
-  const shareGame = async () => {
-    const shareData = {
-      title: 'Plinko Game 🎯',
-      text: `Check out my Plinko game! 🎮\nUsername: ${$username}\nBalance: $${$balance.toFixed(2)}\n\nPlay now and compete on the leaderboard!`,
-      url: window.location.href,
-    };
-
-    try {
-      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
-        await navigator.share(shareData);
-      } else {
-        // Fallback: Copy to clipboard
-        const textToShare = `${shareData.text}\n\n${shareData.url}`;
-        await navigator.clipboard.writeText(textToShare);
-        alert('📋 Game link copied to clipboard!');
-      }
-    } catch (error) {
-      // User cancelled or error occurred
-      if (error instanceof Error && error.name !== 'AbortError') {
-        console.error('Error sharing:', error);
-        // Try clipboard as final fallback
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          alert('Link copied to clipboard!');
-        } catch (clipboardError) {
-          console.error('Clipboard error:', clipboardError);
-          alert('Unable to share. Please copy the URL manually.');
-        }
-      }
-    }
+  const changeIconMusic = () => {
+    $isSoundEnabled = !$isSoundEnabled;
   };
 
-  const changeIconMusic = () => {
-    isMusicOn = !isMusicOn;
+  const startGame = () => {
+    $isGameStarted = true;
   };
 
   onMount(() => {
@@ -156,25 +127,51 @@
   });
 </script>
 
-<svelte:window onbeforeunload={writeBalanceToLocalStorage} />
-
 <div
   class="relative flex min-h-screen w-full flex-col bg-[#5DCCF4]"
   style="background-image: url({background}); background-size: cover; background-position: center; background-repeat: no-repeat;"
 >
+  {#if !$isGameStarted}
+    <div
+      class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm"
+    >
+      <div class="relative flex flex-col items-center">
+        <div class="mb-8 animate-bounce">
+          <img src={logo} alt="Plinko Logo" class="h-32 w-32 drop-shadow-2xl" />
+        </div>
+
+        <h1
+          class="mb-12 text-5xl font-black tracking-tighter text-white drop-shadow-[0_5px_5px_rgba(0,0,0,0.5)]"
+        >
+          PLINKO
+        </h1>
+        <button
+          onclick={startGame}
+          class="group relative transition-transform hover:scale-110 active:scale-95"
+        >
+          <img src={startButtonIcon} alt="Start Game" class="h-20 w-auto" />
+          <span
+            class="absolute inset-0 flex items-center justify-center pb-2 text-2xl font-black text-white"
+          ></span>
+        </button>
+
+        <div class="mt-8 text-sm font-bold text-white/80">Ready to try your luck?</div>
+      </div>
+    </div>
+  {/if}
+
   {#if activeTab === 'game'}
     <!-- Top Bar - Figma Style -->
     <header class="w-full px-3 py-2 sm:px-4">
       <div class="mx-auto flex max-w-md items-center justify-between">
         <!-- User Badge with Avatar and Balance -->
         <div class="flex items-center gap-2">
-          <!-- <img src={logo} alt="avatar" class="h-10 w-10 rounded-full sm:h-12 sm:w-12" /> -->
           <div
-            class="relative flex flex-col items-start"
+            class="relative flex flex-col items-end pr-[3px]"
             style="background-image: url({nameTag}); background-size: cover; background-repeat: no-repeat; background-position: center; height: 70px; width: 220px;"
           >
             <span class="tag_name_text">{$username}</span>
-            <span class="tag_name_balance text-sm font-black text-amber-950"
+            <span class="tag_name_balance px-[12px] text-sm font-black text-amber-950"
               >$ {$balance.toFixed(2)}</span
             >
           </div>
@@ -190,22 +187,22 @@
           >
             <img src={cameraIcon} alt="Snapshot" class="size-10" />
           </button>
-          <button
+          <!-- <button
             onclick={() => ($isLeaderboardsOpen = true)}
             class="rounded-lg bg-transparent transition hover:-translate-y-0.5 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             title="Leaderboard"
           >
             <img src={leaderboardIcon} alt="Leaderboard" class="size-10" />
-          </button>
+          </button> -->
           <button
             onclick={changeIconMusic}
             class="rounded-lg bg-transparent transition hover:-translate-y-0.5 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-            title="Music/Share"
+            title="Sound"
           >
             <img
-              src={isMusicOn ? musicOnIcon : musicOffIcon}
-              aria-label={isMusicOn ? 'music on' : 'music off'}
-              alt="Music Button"
+              src={$isSoundEnabled ? musicOnIcon : musicOffIcon}
+              aria-label={$isSoundEnabled ? 'sound on' : 'sound off'}
+              alt="Sound Button"
               class="size-10"
             />
           </button>
@@ -213,7 +210,7 @@
       </div>
     </header>
 
-    <!-- Main Content Area - Single Column Mobile-First -->
+    <!-- Main Content Area -->
     <main class="relative z-0 flex flex-1 flex-col overflow-y-auto px-3 pb-4">
       <div class="mx-auto flex w-full max-w-md flex-col gap-3">
         <!-- Plinko Game Board -->
@@ -221,7 +218,7 @@
           <Plinko />
         </div>
 
-        <!-- Bet Controls Section (formerly Sidebar) -->
+        <!-- Bet Controls Section -->
         <div class="w-full">
           <Sidebar bind:activeTab />
         </div>
@@ -232,9 +229,6 @@
   <LiveStatsWindow />
 
   {#if $isTaskListOpen}
-    <!-- Tasks Tab -->
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       onclick={() => ($isTaskListOpen = false)}
@@ -253,7 +247,6 @@
             />
           </div>
           <div class="mx-auto" style:max-width={`450px`}>
-            <!-- Top Strip Border - Outside canvas -->
             <img
               src={stripBorder}
               alt=""
@@ -262,12 +255,6 @@
             />
           </div>
         </div>
-        <!-- <button
-          onclick={() => ($isTaskListOpen = false)}
-          class="mb-4 flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 font-bold text-amber-900 shadow-md transition hover:bg-amber-400"
-        >
-          ← Back to Game
-        </button> -->
         <div style:max-width={`450px`} class="mx-auto">
           <Tasks />
         </div>
@@ -283,29 +270,22 @@
 
   <!-- Mobile Leaderboard Modal -->
   {#if $isLeaderboardsOpen}
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       onclick={() => ($isLeaderboardsOpen = false)}
     >
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="w-full max-w-md overflow-y-auto rounded-xl bg-transparent"
         onclick={(e) => e.stopPropagation()}
       >
         <div class="relative select-none">
           <div class="mx-auto" style:max-width={`400px`}>
-            <!-- FATE Banner - Outside canvas -->
             <img
               src={rankBanner}
               alt="FATE"
               class="pointer-events-none w-full"
               style="position: relative; top: 4px;"
             />
-
-            <!-- Top Strip Border - Outside canvas -->
             <img
               src={stripBorder}
               alt=""
@@ -328,11 +308,10 @@
   {/if}
 
   <!-- Off-screen ShareCard for snapshot capture -->
-  <div class="fixed left-[-9999px] top-0">
+  <div class="fixed top-0 left-[-9999px]">
     <div bind:this={shareCardElement} style:max-width={`370px`}>
       <div class="relative select-none">
         <div class="mx-auto" style:max-width={`350px`}>
-          <!-- Snapshot Banner -->
           <img
             src={snapshotBanner}
             alt="snapshot banner"
@@ -341,7 +320,6 @@
           />
         </div>
       </div>
-      <!-- ShareCard -->
       <div style:max-width={`370px`} class="mx-auto">
         <ShareCard
           username={$username}
@@ -368,21 +346,16 @@
 
   <!-- Snapshot Modal -->
   {#if showSnapshotModal}
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       onclick={closeSnapshotModal}
     >
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="w-full max-w-md overflow-y-auto rounded-xl bg-transparent"
         onclick={(e) => e.stopPropagation()}
       >
         <div class="relative select-none">
           <div class="mx-auto" style:max-width={`350px`}>
-            <!-- Snapshot Banner -->
             <img
               src={snapshotBanner}
               alt="snapshot banner"
@@ -391,7 +364,6 @@
             />
           </div>
         </div>
-        <!-- Always show live ShareCard -->
         <div style:max-width={`370px`} class="mx-auto">
           <ShareCard
             username={$username}
@@ -405,24 +377,6 @@
         <div class="mx-auto" style:max-width={`370px`}>
           <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
         </div>
-
-        <!-- Download and Share buttons -->
-        <!-- <div class="mx-auto flex gap-3 px-6 py-4" style:max-width={`370px`}>
-          <button
-            onclick={downloadSnapshot}
-            class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
-          >
-            <Camera class="size-5" weight="fill" />
-            Download
-          </button>
-          <button
-            onclick={shareSnapshot}
-            class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700"
-          >
-            <ShareNetwork class="size-5" weight="fill" />
-            Share
-          </button>
-        </div> -->
         <div class="mx-auto" style:max-width={`400px`}>
           <img
             src={snapshotBottomBar}

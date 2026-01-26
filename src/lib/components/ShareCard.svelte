@@ -1,9 +1,4 @@
 <script lang="ts">
-  import logo from '$lib/assets/logo.svg';
-  import Trophy from 'phosphor-svelte/lib/Trophy';
-  import TrendUp from 'phosphor-svelte/lib/TrendUp';
-  import TrendDown from 'phosphor-svelte/lib/TrendDown';
-  import { browser } from '$app/environment';
   import snapshotSideBorder from '$lib/assets/snapshot-side-border.png';
   import multiplyIcon from '$lib/assets/multiply.svg';
   import rektonLogo from '$lib/assets/rekton.png';
@@ -155,7 +150,7 @@
         <button
           onclick={onClose}
           class="flex size-11 items-center justify-center active:scale-95"
-          style={`background-image: url(${multiplyIcon}); background-size: cover; background-position: center; border: none;`}
+          style={`background-image: url(${multiplyIcon}); z-[999]; background-size: cover; background-position: center; border: none;`}
           aria-label="Close Snapshot"
         >
         </button>

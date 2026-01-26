@@ -174,9 +174,9 @@
                     <div class="flex-shrink-0 text-left">
                       <div
                         class="task_reward"
-                        style="padding: 10px 5px; min-width: 80px; background: #400900; border-radius: 8px;"
+                        style="padding: 10px 5px; min-width: 80px; background: #400900; border-radius: 8px; text-align: center;"
                       >
-                        <span>${task.reward}</span>
+                        <span>$ {task.reward}</span>
                       </div>
                     </div>
                   {/if}
@@ -200,7 +200,7 @@
           onclick={() => {
             $isTaskListOpen = false;
           }}
-          class="size-13 flex items-center justify-center active:scale-95"
+          class="flex size-13 items-center justify-center active:scale-95"
           style={`background-image: url(${multiplyIcon}); background-size: cover; background-position: center; border: none;`}
           aria-label="Side Border Button"
         >

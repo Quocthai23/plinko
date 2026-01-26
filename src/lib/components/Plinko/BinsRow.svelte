@@ -60,20 +60,20 @@
 </script>
 
 <!-- Height clamping in mobile: From 10px at 370px viewport width to 16px at 600px viewport width -->
-<div class="flex h-6 w-full justify-center lg:h-8"> 
+<div class="flex h-6 w-full justify-center lg:h-8">
   {#if $plinkoEngine}
     {#each binPayouts[$rowCount][$riskLevel] as payout, binIndex}
-        <div
-          use:initAnimation
-          class="bin_text flex min-w-0 flex-1 items-center justify-center rounded-xs 
-                 text-xs sm:text-sm font-bold text-gray-950 
-                 shadow-[0_2px_var(--shadow-color)] 
-                 lg:text-lg lg:shadow-[0_3px_var(--shadow-color)]" 
-          style="background-image: url({binBg});
+      <div
+        use:initAnimation
+        class="bin_text flex min-w-0 flex-1 items-center justify-center rounded-xs
+                 text-xs font-bold text-gray-950 shadow-[0_2px_var(--shadow-color)]
+                 sm:text-sm
+                 lg:text-lg lg:shadow-[0_3px_var(--shadow-color)]"
+        style="background-image: url({binBg});
                  background-size: cover; background-repeat: no-repeat; background-position: center;"
-        >
-          {payout}
-        </div>
-      {/each}
-    {/if}
+      >
+        {payout}
+      </div>
+    {/each}
+  {/if}
 </div>
