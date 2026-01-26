@@ -24,6 +24,8 @@ const getInitialBalance = (): number => {
 
 export const plinkoEngine = writable<PlinkoEngine | null>(null);
 
+export const isGameStarted = writable<boolean>(false);
+
 export const betAmount = writable<number>(1);
 
 export const betAmountOfExistingBalls = writable<BetAmountOfExistingBalls>({});
@@ -60,12 +62,27 @@ export const totalProfitHistory = writable<number[]>([0]);
 
 /**
  * Game balance, which is saved to local storage.
- *
- * We only save the balance to local storage on browser `beforeunload` event instead of
- * on every balance change. This prevents unnecessary writes to local storage, which can
- * be slow on low-end devices.
+ * Updated to sync immediately across tabs.
  */
 export const balance = writable<number>(getInitialBalance());
+
+if (typeof window !== 'undefined') {
+  balance.subscribe((value) => {
+    const storedValue = localStorage.getItem(LOCAL_STORAGE_KEY.BALANCE);
+    if (storedValue !== value.toString()) {
+      localStorage.setItem(LOCAL_STORAGE_KEY.BALANCE, value.toString());
+    }
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === LOCAL_STORAGE_KEY.BALANCE) {
+      const newValue = parseFloat(event.newValue ?? '');
+      if (!isNaN(newValue)) {
+        balance.set(newValue);
+      }
+    }
+  });
+}
 
 /**
  * Session start balance - used to calculate session profit.

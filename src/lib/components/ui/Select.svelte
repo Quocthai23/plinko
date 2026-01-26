@@ -14,7 +14,7 @@
 <div class="relative" style="display: flex; justify-content: center;">
   <select
     bind:value
-    class="select_text block w-full appearance-none border-none bg-transparent py-2 pl-3 pr-8 text-center transition hover:cursor-pointer focus:outline-none disabled:cursor-default disabled:opacity-50"
+    class="select_text block w-full appearance-none border-none bg-transparent py-2 pr-8 pl-3 text-center transition hover:cursor-pointer focus:outline-none disabled:cursor-default disabled:opacity-50"
     style={`background-image: url(${selectButtonBg}); background-size: cover; background-position: center; height: 36px; line-height: 1.23;`}
     {...props}
   >
@@ -25,7 +25,7 @@
   <img
     src={caretDown}
     alt="Caret Down"
-    class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2"
+    class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2"
   />
 </div>
 

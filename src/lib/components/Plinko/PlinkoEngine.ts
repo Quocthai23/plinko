@@ -8,6 +8,7 @@ import {
   betAmountOfExistingBalls,
   totalProfitHistory,
 } from '$lib/stores/game';
+import { isSoundEnabled } from '$lib/stores/settings';
 import { updateWalletProfit } from '$lib/stores/leaderboard';
 import { userId, username } from '$lib/stores/wallet';
 import type { RiskLevel, RowCount } from '$lib/types';
@@ -16,6 +17,8 @@ import Matter, { type IBodyDefinition } from 'matter-js';
 import { get } from 'svelte/store';
 import { v4 as uuidv4 } from 'uuid';
 import pegBg from '$lib/assets/peg-bg.svg';
+import collisionSoundSrc from '$lib/assets/sounds/collision.mp3';
+import winSoundSrc from '$lib/assets/sounds/win.mp3';
 
 type BallFrictionsByRowCount = {
   friction: NonNullable<IBodyDefinition['friction']>;
@@ -72,6 +75,12 @@ class PlinkoEngine {
    */
   private pinsLastRowXCoords: number[] = [];
 
+  // --- AUDIO PROPERTIES ---
+  private collisionSound: HTMLAudioElement | null = null;
+  private winSound: HTMLAudioElement | null = null;
+
+  private lastDropTime = 0;
+
   static WIDTH = 720;
   static HEIGHT = 680;
 
@@ -109,6 +118,15 @@ class PlinkoEngine {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
 
+    // Initialize Audio
+    if (typeof window !== 'undefined') {
+      this.collisionSound = new Audio(collisionSoundSrc);
+      this.winSound = new Audio(winSoundSrc);
+      // Preload
+      this.collisionSound.load();
+      this.winSound.load();
+    }
+
     this.betAmount = get(betAmount);
     this.rowCount = get(rowCount);
     this.riskLevel = get(riskLevel);
@@ -121,7 +139,7 @@ class PlinkoEngine {
         timeScale: 1,
       },
     });
-    this.engine.gravity.y = 1.8;
+    this.engine.gravity.y = 2.5;
     this.render = Matter.Render.create({
       engine: this.engine,
       canvas: this.canvas,
@@ -150,15 +168,35 @@ class PlinkoEngine {
       },
     );
     Matter.Composite.add(this.engine.world, [this.sensor]);
+
     Matter.Events.on(this.engine, 'collisionStart', ({ pairs }) => {
       pairs.forEach(({ bodyA, bodyB }) => {
+        // 1. Check Sensor (Win/Bin entry)
         if (bodyA === this.sensor) {
           this.handleBallEnterBin(bodyB);
         } else if (bodyB === this.sensor) {
           this.handleBallEnterBin(bodyA);
         }
+
+        // 2. Check Pin Collision (SFX)
+        const isBodyAPin = bodyA.collisionFilter.category === PlinkoEngine.PIN_CATEGORY;
+        const isBodyBPin = bodyB.collisionFilter.category === PlinkoEngine.PIN_CATEGORY;
+        const isBodyABall = bodyA.collisionFilter.category === PlinkoEngine.BALL_CATEGORY;
+        const isBodyBBall = bodyB.collisionFilter.category === PlinkoEngine.BALL_CATEGORY;
+
+        if ((isBodyAPin && isBodyBBall) || (isBodyBPin && isBodyABall)) {
+          if (this.collisionSound) this.playSound(this.collisionSound);
+        }
       });
     });
+  }
+
+  private playSound(audio: HTMLAudioElement) {
+    if (get(isSoundEnabled)) {
+      const soundClone = audio.cloneNode() as HTMLAudioElement;
+      soundClone.volume = 0.4;
+      soundClone.play().catch((e) => console.warn('Audio play failed', e));
+    }
   }
 
   /**
@@ -181,9 +219,25 @@ class PlinkoEngine {
    * Drops a new ball from the top with a random horizontal offset, and deducts the balance.
    */
   dropBall() {
-    const ballOffsetRangeX = this.pinDistanceX * 0.8;
-    const ballRadius = this.pinRadius * 2;
+    if (Date.now() - this.lastDropTime < 100) return;
+    this.lastDropTime = Date.now();
+
+    const ballOffsetRangeX = this.pinDistanceX * 0.6;
+    const ballRadius = this.pinRadius * 1.8;
     const { friction, frictionAirByRowCount } = PlinkoEngine.ballFrictions;
+
+    const ctx = this.render.context;
+    const gradient = ctx.createRadialGradient(
+      -ballRadius * 0.3,
+      -ballRadius * 0.3,
+      ballRadius * 0.2,
+      0,
+      0,
+      ballRadius,
+    );
+    gradient.addColorStop(0, '#ffffff');
+    gradient.addColorStop(0.4, '#ffb700');
+    gradient.addColorStop(1, '#ff7600');
 
     const ball = Matter.Bodies.circle(
       getRandomBetween(
@@ -201,7 +255,7 @@ class PlinkoEngine {
           mask: PlinkoEngine.PIN_CATEGORY, // Collide with pins only, but not other balls
         },
         render: {
-          fillStyle: '#ff0000',
+          fillStyle: gradient as unknown as string,
         },
       },
     );
@@ -257,6 +311,9 @@ class PlinkoEngine {
       const multiplier = binPayouts[this.rowCount][this.riskLevel][binIndex];
       const payoutValue = betAmount * multiplier;
       const profit = payoutValue - betAmount;
+
+      // Play Win Sound
+      if (this.winSound) this.playSound(this.winSound);
 
       winRecords.update((records) => [
         ...records,

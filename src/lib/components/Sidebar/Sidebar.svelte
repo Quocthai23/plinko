@@ -11,8 +11,9 @@
     betMode,
     autoBetInterval,
   } from '$lib/stores/game';
+  import { isSoundEnabled } from '$lib/stores/settings';
   import { BetMode, RiskLevel } from '$lib/types';
-  import { Popover, Tooltip } from 'bits-ui';
+  import { Popover } from 'bits-ui';
   import Question from 'phosphor-svelte/lib/Question';
   import type { FormEventHandler } from 'svelte/elements';
   import { twMerge } from 'tailwind-merge';
@@ -27,9 +28,42 @@
   import startButton from '$lib/assets/start-button.png';
   import stopButton from '$lib/assets/stop-button.png';
   import { isTaskListOpen } from '$lib/stores/layout';
+  import { onMount } from 'svelte';
+  import betSoundSrc from '$lib/assets/sounds/bet.mp3';
+  import clickSoundSrc from '$lib/assets/sounds/click.mp3';
 
   // Props
   let { activeTab = $bindable() }: { activeTab?: 'game' | 'tasks' } = $props();
+
+  // --- AUDIO ---
+  let betSound: HTMLAudioElement | null = null;
+  let clickSound: HTMLAudioElement | null = null;
+
+  onMount(() => {
+    // Load Bet Sound
+    betSound = new Audio(betSoundSrc);
+    betSound.load();
+
+    // Load Click Sound
+    clickSound = new Audio(clickSoundSrc);
+    clickSound.load();
+  });
+
+  const playBetSound = () => {
+    if ($isSoundEnabled && betSound) {
+      const soundClone = betSound.cloneNode() as HTMLAudioElement;
+      soundClone.volume = 0.6;
+      soundClone.play().catch(() => {});
+    }
+  };
+
+  const playClickSound = () => {
+    if ($isSoundEnabled && clickSound) {
+      const soundClone = clickSound.cloneNode() as HTMLAudioElement;
+      soundClone.volume = 0.5;
+      soundClone.play().catch(() => {});
+    }
+  };
 
   /**
    * When `betMode` is `AUTO`, the number of bets to be placed. Zero means infinite bets.
@@ -44,19 +78,52 @@
    */
   let autoBetsLeft: number | null = $state(null);
 
-  let isBetAmountNotPositive = $derived($betAmount <= 0);
-  let isBetExceedBalance = $derived($betAmount > $balance);
-  let isAutoBetInputNotPositive = $derived(autoBetInput < 0);
+  // --- LOCAL STATE & UX HANDLING ---
 
+  let localBetInput = $state($betAmount.toString());
+  $effect(() => {
+    if (
+      Math.abs(parseFloat(localBetInput) - $betAmount) > 0.001 &&
+      document.activeElement?.id !== 'betAmount'
+    ) {
+      localBetInput = $betAmount.toString();
+    }
+  });
+
+  let isLocalInputExceedBalance = $derived(parseFloat(localBetInput) > $balance);
+  let isBetAmountNotPositive = $derived($betAmount <= 0);
+
+  let isAutoBetInputNotPositive = $derived(autoBetInput < 0);
   let hasOutstandingBalls = $derived(Object.keys($betAmountOfExistingBalls).length > 0);
 
-  const handleBetAmountChange: FormEventHandler<HTMLInputElement> = (e) => {
-    const parsedValue = parseFloat(e.currentTarget.value.trim());
-    if (isNaN(parsedValue)) {
-      $betAmount = 0.01;
-    } else {
-      $betAmount = parsedValue;
+  // --- HANDLERS ---
+
+  const handleInput: FormEventHandler<HTMLInputElement> = (e) => {
+    let val = e.currentTarget.value;
+    val = val.replace(/,/g, '.');
+
+    val = val.replace(/[^0-9.]/g, '');
+
+    const parts = val.split('.');
+    if (parts.length > 2) {
+      val = parts[0] + '.' + parts.slice(1).join('');
     }
+
+    localBetInput = val;
+    e.currentTarget.value = val;
+  };
+
+  const commitBetAmount = () => {
+    let parsedValue = parseFloat(localBetInput);
+
+    if (isNaN(parsedValue) || parsedValue <= 0) {
+      parsedValue = 0.01;
+    } else if (parsedValue > $balance) {
+      parsedValue = $balance;
+    }
+
+    $betAmount = parseFloat(parsedValue.toFixed(2));
+    localBetInput = $betAmount.toString();
   };
 
   function resetAutoBetInterval() {
@@ -67,10 +134,13 @@
   }
 
   function autoBetDropBall() {
-    if (isBetExceedBalance) {
+    if ($betAmount > $balance) {
       resetAutoBetInterval();
       return;
     }
+
+    // Play sound for each drop
+    playBetSound();
 
     // Infinite mode
     if (autoBetsLeft === null) {
@@ -90,9 +160,11 @@
   }
 
   const handleAutoBetInputChange: FormEventHandler<HTMLInputElement> = (e) => {
-    const parsedValue = parseInt(e.currentTarget.value.trim());
+    let val = e.currentTarget.value.replace(/[^0-9]/g, '');
+    e.currentTarget.value = val;
+
+    const parsedValue = parseInt(val);
     if (isNaN(parsedValue)) {
-      autoBetInput = -1; // If input field is empty, this forces re-render so its value resets to 0
       autoBetInput = 0;
     } else {
       autoBetInput = parsedValue;
@@ -100,16 +172,22 @@
   };
 
   function handleAutoBetClick(e: Event) {
-    const button = e.currentTarget as HTMLButtonElement;
     if ($autoBetInterval === null) {
       e.preventDefault();
-      button.style.backgroundImage = `url(${stopButton})`;
+      // Start Auto Bet
+      playBetSound();
       autoBetsLeft = autoBetInput === 0 ? null : autoBetInput;
       $autoBetInterval = setInterval(autoBetDropBall, autoBetIntervalMs);
     } else if ($autoBetInterval !== null) {
-      button.style.backgroundImage = `url(${startButton})`;
+      // Stop Auto Bet
+      playClickSound(); // Use click sound for stopping/canceling
       resetAutoBetInterval();
     }
+  }
+
+  function handleManualBet() {
+    playBetSound();
+    $plinkoEngine?.dropBall();
   }
 
   const betModes = [
@@ -135,27 +213,29 @@
       >
         <input
           id="betAmount"
-          value={$betAmount}
-          oninput={handleBetAmountChange}
+          value={localBetInput}
+          oninput={handleInput}
+          onblur={commitBetAmount}
+          onkeydown={(e) => e.key === 'Enter' && commitBetAmount()}
           disabled={$autoBetInterval !== null}
-          type="number"
-          min="0.01"
-          step="0.01"
+          type="text"
           inputmode="decimal"
           class={twMerge(
-            'bet_text no-spin relative z-10 h-full w-full rounded-md border-none bg-transparent px-3 pl-9 transition-colors focus:outline-none disabled:opacity-50',
-            (isBetAmountNotPositive || isBetExceedBalance) && 'text-red-600',
+            'bet_text no-spin relative z-10 h-full w-full rounded-md border-none bg-transparent px-3 py-0 pl-9 text-right transition-colors focus:outline-none disabled:opacity-50',
+            (isBetAmountNotPositive || isLocalInputExceedBalance) && 'text-red-600',
           )}
-          style="justify-items: right; padding-right: 20px;"
+          style="padding-right: 20px;"
+          autocomplete="off"
         />
       </div>
       <button
         aria-label="half"
         disabled={$autoBetInterval !== null}
         onclick={() => {
+          playClickSound(); // Changed from BetSound to ClickSound
           $betAmount = parseFloat(($betAmount / 2).toFixed(2));
         }}
-        class="active:not-disabled:scale-95 flex items-center justify-center disabled:opacity-50"
+        class="flex items-center justify-center active:not-disabled:scale-95 disabled:opacity-50"
         style={`background-image: url(${halfNormalBg}); background-size: cover; background-position: center; width: 38.24px; margin-left: 12px;`}
         onmouseover={(e) => (e.currentTarget.style.backgroundImage = `url(${halfHoverBg})`)}
         onmouseout={(e) => (e.currentTarget.style.backgroundImage = `url(${halfNormalBg})`)}
@@ -167,9 +247,11 @@
         aria-label="double"
         disabled={$autoBetInterval !== null}
         onclick={() => {
-          $betAmount = parseFloat(($betAmount * 2).toFixed(2));
+          playClickSound(); // Changed from BetSound to ClickSound
+          const doubled = $betAmount * 2;
+          $betAmount = doubled > $balance ? $balance : parseFloat(doubled.toFixed(2));
         }}
-        class="active:not-disabled:scale-95 flex items-center justify-center disabled:opacity-50"
+        class="flex items-center justify-center active:not-disabled:scale-95 disabled:opacity-50"
         style={`background-image: url(${doubleNormalBg}); background-size: cover; background-position: center; width: 38.24px; height: 36px;`}
         onmouseover={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleHoverBg})`)}
         onmouseout={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleNormalBg})`)}
@@ -178,10 +260,12 @@
       >
       </button>
     </div>
+
+    <!-- ERROR MESSAGES (Real-time check) -->
     {#if isBetAmountNotPositive}
       <p class="mt-1 text-xs font-bold text-red-300">Must be greater than 0</p>
-    {:else if isBetExceedBalance}
-      <p class="mt-1 text-xs font-bold text-red-300">Can't bet more than balance!</p>
+    {:else if isLocalInputExceedBalance}
+      <p class="mt-1 text-xs font-bold text-red-300">Insufficient balance</p>
     {/if}
   </div>
 
@@ -232,7 +316,7 @@
             value={$autoBetInterval === null ? autoBetInput : autoBetsLeft ?? 0}
             disabled={$autoBetInterval !== null}
             oninput={handleAutoBetInputChange}
-            type="number"
+            type="text"
             min="0"
             inputmode="numeric"
             class={twMerge(
@@ -244,7 +328,7 @@
             <img
               src={infinitySymbol}
               alt="infinity"
-              class="absolute right-2 top-1/2 size-5 -translate-y-1/2"
+              class="absolute top-1/2 right-2 size-5 -translate-y-1/2"
             />
           {/if}
         </div>
@@ -259,7 +343,10 @@
   <div class="flex items-center justify-around" style="padding: 0 20px">
     <!-- Tasks Heart Button -->
     <button
-      onclick={() => ($isTaskListOpen = true)}
+      onclick={() => {
+        playClickSound(); // Added click sound here
+        $isTaskListOpen = true;
+      }}
       class="flex-shrink-0 transition hover:scale-105 active:scale-95"
       title="View Tasks"
       aria-label="View Tasks"
@@ -272,10 +359,10 @@
         onclick={handleAutoBetClick}
         disabled={$plinkoEngine === null ||
           isBetAmountNotPositive ||
-          isBetExceedBalance ||
+          isLocalInputExceedBalance ||
           isAutoBetInputNotPositive}
-        class="active:not-disabled:scale-95 transition-transform disabled:opacity-50"
-        style="background-image: url({startButton}); background-size: contain; background-repeat: no-repeat; background-position: center; height: 63px; width: 240px;"
+        class="transition-transform active:not-disabled:scale-95 disabled:opacity-50"
+        style={`background-image: url(${$autoBetInterval === null ? startButton : stopButton}); background-size: contain; background-repeat: no-repeat; background-position: center; height: 63px; width: 240px;`}
       >
         <span class="sr-only">
           {#if $autoBetInterval === null}
@@ -287,9 +374,9 @@
       </button>
     {:else}
       <button
-        onclick={() => $plinkoEngine?.dropBall()}
-        disabled={$plinkoEngine === null || isBetAmountNotPositive || isBetExceedBalance}
-        class="active:not-disabled:scale-95 transition-transform disabled:opacity-50"
+        onclick={handleManualBet}
+        disabled={$plinkoEngine === null || isBetAmountNotPositive || isLocalInputExceedBalance}
+        class="transition-transform active:not-disabled:scale-95 disabled:opacity-50"
         style="background-image: url({startButton}); background-size: contain; background-repeat: no-repeat; background-position: center; height: 63px; width: 240px;"
       >
         <span class="sr-only">Start</span>
