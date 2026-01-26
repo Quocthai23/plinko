@@ -206,10 +206,11 @@
   <!-- Bet Amount Section with wooden style -->
   <div>
     <label for="betAmount" class="heading_text mb-2 block"> Bet Amount </label>
-    <div class="flex h-[36px] items-stretch gap-2">
+
+    <div class="flex h-[36px] w-full items-center gap-2">
       <div
-        class="relative flex-1"
-        style={`background-image: url(${betBg}); background-size: cover; background-position: center;`}
+        class="relative flex h-full flex-1 items-center overflow-hidden rounded-[4px]"
+        style={`background-image: url(${betBg}); background-size: 100% 100%; background-repeat: no-repeat;`}
       >
         <input
           id="betAmount"
@@ -221,38 +222,38 @@
           type="text"
           inputmode="decimal"
           class={twMerge(
-            'bet_text no-spin relative z-10 h-full w-full rounded-md border-none bg-transparent px-3 py-0 pl-9 text-right transition-colors focus:outline-none disabled:opacity-50',
-            (isBetAmountNotPositive || isLocalInputExceedBalance) && 'text-red-600',
+            'bet_text relative z-10 w-full bg-transparent px-3 text-right text-[16px] leading-none transition-colors focus:outline-none disabled:opacity-50',
+            isBetAmountNotPositive || isLocalInputExceedBalance ? 'text-red-500' : 'text-white',
           )}
-          style="padding-right: 20px;"
-          autocomplete="off"
         />
       </div>
+
       <button
         aria-label="half"
         disabled={$autoBetInterval !== null}
         onclick={() => {
-          playClickSound(); // Changed from BetSound to ClickSound
+          playClickSound();
           $betAmount = parseFloat(($betAmount / 2).toFixed(2));
         }}
-        class="flex items-center justify-center active:not-disabled:scale-95 disabled:opacity-50"
-        style={`background-image: url(${halfNormalBg}); background-size: cover; background-position: center; width: 38.24px; margin-left: 12px;`}
+        class="flex h-full w-[38px] shrink-0 items-center justify-center bg-cover bg-center bg-no-repeat active:not-disabled:scale-95 disabled:opacity-50"
+        style={`background-image: url(${halfNormalBg});`}
         onmouseover={(e) => (e.currentTarget.style.backgroundImage = `url(${halfHoverBg})`)}
         onmouseout={(e) => (e.currentTarget.style.backgroundImage = `url(${halfNormalBg})`)}
         onfocus={(e) => (e.currentTarget.style.backgroundImage = `url(${halfHoverBg})`)}
         onblur={(e) => (e.currentTarget.style.backgroundImage = `url(${halfNormalBg})`)}
       >
       </button>
+
       <button
         aria-label="double"
         disabled={$autoBetInterval !== null}
         onclick={() => {
-          playClickSound(); // Changed from BetSound to ClickSound
+          playClickSound();
           const doubled = $betAmount * 2;
           $betAmount = doubled > $balance ? $balance : parseFloat(doubled.toFixed(2));
         }}
-        class="flex items-center justify-center active:not-disabled:scale-95 disabled:opacity-50"
-        style={`background-image: url(${doubleNormalBg}); background-size: cover; background-position: center; width: 38.24px; height: 36px;`}
+        class="flex h-full w-[38px] shrink-0 items-center justify-center bg-cover bg-center bg-no-repeat active:not-disabled:scale-95 disabled:opacity-50"
+        style={`background-image: url(${doubleNormalBg});`}
         onmouseover={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleHoverBg})`)}
         onmouseout={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleNormalBg})`)}
         onfocus={(e) => (e.currentTarget.style.backgroundImage = `url(${doubleHoverBg})`)}
@@ -261,12 +262,13 @@
       </button>
     </div>
 
-    <!-- ERROR MESSAGES (Real-time check) -->
-    {#if isBetAmountNotPositive}
-      <p class="mt-1 text-xs font-bold text-red-300">Must be greater than 0</p>
-    {:else if isLocalInputExceedBalance}
-      <p class="mt-1 text-xs font-bold text-red-300">Insufficient balance</p>
-    {/if}
+    <div class="mt-1 min-h-[16px]">
+      {#if isBetAmountNotPositive}
+        <p class="text-xs font-bold text-red-500">Must be greater than 0</p>
+      {:else if isLocalInputExceedBalance}
+        <p class="text-xs font-bold text-red-500">Insufficient balance</p>
+      {/if}
+    </div>
   </div>
 
   <!-- Risk, Rows, and # Bets in a grid -->
@@ -333,7 +335,7 @@
           {/if}
         </div>
         {#if isAutoBetInputNotPositive}
-          <p class="mt-0.5 text-xs font-bold text-red-300">Must be ≥ 0</p>
+          <p class="mt-0.5 text-xs font-bold text-red-500">Must be ≥ 0</p>
         {/if}
       </div>
     {/if}
