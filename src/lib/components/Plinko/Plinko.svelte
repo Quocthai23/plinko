@@ -36,7 +36,7 @@
   onMount(() => {
     betSound = new Audio(betSoundSrc);
     betSound.load();
-  });
+  }); 
 
   const playBetSound = () => {
     if ($isSoundEnabled && betSound && $isGameStarted) {
