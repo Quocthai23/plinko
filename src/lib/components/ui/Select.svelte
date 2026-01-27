@@ -14,12 +14,12 @@
 <div class="relative" style="display: flex; justify-content: center;">
   <select
     bind:value
-    class="select_text block w-full appearance-none border-none bg-transparent py-2 pr-8 pl-3 text-center transition hover:cursor-pointer focus:outline-none disabled:cursor-default disabled:opacity-50"
-    style={`background-image: url(${selectButtonBg}); background-size: cover; background-position: center; height: 36px; line-height: 1.23;`}
+    class="select_text block w-full appearance-none border-none bg-transparent py-2 pr-8 pl-3 text-center transition hover:cursor-pointer focus:outline-none disabled:cursor-default disabled:opacity-50 [-webkit-text-stroke:1px_black]"
+    style={`background-image: url(${selectButtonBg}); background-size: 100% 100%; backdround-repeat: no-repeat; background-position: center; height: 36px; line-height: 1.23;`}
     {...props}
   >
     {#each items as { value, label }}
-      <option {value} class="bg-amber-700 text-center text-white">{label}</option>
+      <option {value} class="bg-amber-700 text-center text-white ">{label}</option>
     {/each}
   </select>
   <img

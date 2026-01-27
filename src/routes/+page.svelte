@@ -171,7 +171,7 @@
             style="background-image: url({nameTag}); background-size: cover; background-repeat: no-repeat; background-position: center; height: 70px; width: 220px;"
           >
             <span class="tag_name_text">{$username}</span>
-            <span class="tag_name_balance px-[12px] text-sm font-black text-amber-950"
+            <span class="tag_name_balance px-[14px] text-base font-black text-[#A2520A]"
               >$ {$balance.toFixed(2)}</span
             >
           </div>

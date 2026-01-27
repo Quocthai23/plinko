@@ -75,6 +75,8 @@ class PlinkoEngine {
    */
   private pinsLastRowXCoords: number[] = [];
 
+  private ballTrails: Record<number, { x: number; y: number }[]> = {};
+
   // --- AUDIO PROPERTIES ---
   private collisionSound: HTMLAudioElement | null = null;
   private winSound: HTMLAudioElement | null = null;
@@ -99,11 +101,11 @@ class PlinkoEngine {
    * expected bin payout.
    */
   private static ballFrictions: BallFrictionsByRowCount = {
-    friction: 0.5,
+    friction: 0.6,
     frictionAirByRowCount: {
-      8: 0.0395,
-      9: 0.041,
-      10: 0.038,
+      8: 0.055,
+      9: 0.058,
+      10: 0.055,
     },
   };
 
@@ -169,6 +171,75 @@ class PlinkoEngine {
     );
     Matter.Composite.add(this.engine.world, [this.sensor]);
 
+    // Draw Trails (Before Render)
+    Matter.Events.on(this.render, 'beforeRender', () => {
+      const ctx = this.render.context;
+      const bodies = Matter.Composite.allBodies(this.engine.world);
+
+      bodies.forEach((body) => {
+        if (body.collisionFilter.category === PlinkoEngine.BALL_CATEGORY) {
+          const trail = this.ballTrails[body.id];
+          if (trail && trail.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(trail[0].x, trail[0].y);
+            for (let i = 1; i < trail.length; i++) {
+              ctx.lineTo(trail[i].x, trail[i].y);
+            }
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+            ctx.lineWidth = this.pinRadius;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+        }
+      });
+    });
+
+    // --- CUSTOM BALL RENDER (After Render) ---
+    Matter.Events.on(this.render, 'afterRender', () => {
+      const ctx = this.render.context;
+      const bodies = Matter.Composite.allBodies(this.engine.world);
+
+      bodies.forEach((body) => {
+        if (body.collisionFilter.category === PlinkoEngine.BALL_CATEGORY) {
+          const { x, y } = body.position;
+          const r = (body as any).circleRadius;
+          const gradient = ctx.createRadialGradient(x, y - r * 0.6, r * 0.1, x, y, r);
+
+          gradient.addColorStop(0, '#FFFFFF');
+          gradient.addColorStop(0.3, '#4FC3F7');
+          gradient.addColorStop(0.6, '#2196F3');
+          gradient.addColorStop(1, '#0D47A1');
+
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, 2 * Math.PI);
+          ctx.fillStyle = gradient;
+          ctx.fill();
+
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = '#2196F3';
+          ctx.stroke();
+          ctx.closePath();
+        }
+      });
+    });
+
+    Matter.Events.on(this.engine, 'afterUpdate', () => {
+      const bodies = Matter.Composite.allBodies(this.engine.world);
+      bodies.forEach((body) => {
+        if (body.collisionFilter.category === PlinkoEngine.BALL_CATEGORY) {
+          if (!this.ballTrails[body.id]) {
+            this.ballTrails[body.id] = [];
+          }
+          const trail = this.ballTrails[body.id];
+          trail.push({ x: body.position.x, y: body.position.y });
+          if (trail.length > 12) {
+            trail.shift();
+          }
+        }
+      });
+    });
+
     Matter.Events.on(this.engine, 'collisionStart', ({ pairs }) => {
       pairs.forEach(({ bodyA, bodyB }) => {
         // 1. Check Sensor (Win/Bin entry)
@@ -219,25 +290,20 @@ class PlinkoEngine {
    * Drops a new ball from the top with a random horizontal offset, and deducts the balance.
    */
   dropBall() {
+    // SECURITY FIX: Check balance directly from source of truth before processing
+    // This prevents race conditions where UI might allow a bet but balance is insufficient
+    const currentBalance = get(balance);
+    if (currentBalance < this.betAmount) {
+      console.warn('Insufficient balance to drop ball');
+      return;
+    }
+
     if (Date.now() - this.lastDropTime < 100) return;
     this.lastDropTime = Date.now();
 
     const ballOffsetRangeX = this.pinDistanceX * 0.6;
     const ballRadius = this.pinRadius * 1.8;
     const { friction, frictionAirByRowCount } = PlinkoEngine.ballFrictions;
-
-    const ctx = this.render.context;
-    const gradient = ctx.createRadialGradient(
-      -ballRadius * 0.3,
-      -ballRadius * 0.3,
-      ballRadius * 0.2,
-      0,
-      0,
-      ballRadius,
-    );
-    gradient.addColorStop(0, '#ffffff');
-    gradient.addColorStop(0.4, '#ffb700');
-    gradient.addColorStop(1, '#ff7600');
 
     const ball = Matter.Bodies.circle(
       getRandomBetween(
@@ -255,7 +321,7 @@ class PlinkoEngine {
           mask: PlinkoEngine.PIN_CATEGORY, // Collide with pins only, but not other balls
         },
         render: {
-          fillStyle: gradient as unknown as string,
+          visible: false,
         },
       },
     );
@@ -344,6 +410,7 @@ class PlinkoEngine {
     }
 
     Matter.Composite.remove(this.engine.world, ball);
+    delete this.ballTrails[ball.id];
     betAmountOfExistingBalls.update((value) => {
       const newValue = { ...value };
       delete newValue[ball.id];
@@ -442,6 +509,7 @@ class PlinkoEngine {
         Matter.Composite.remove(this.engine.world, body);
       }
     });
+    this.ballTrails = {};
     betAmountOfExistingBalls.set({});
   }
 }
