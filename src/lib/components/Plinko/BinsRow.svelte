@@ -72,7 +72,7 @@
         style="background-image: url({binBg});
                  background-size: cover; background-repeat: no-repeat; background-position: center;"
       >
-        {payout}
+        {payout}x
       </div>
     {/each}
   {/if}

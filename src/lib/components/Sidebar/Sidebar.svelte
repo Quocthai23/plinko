@@ -195,9 +195,9 @@
     { value: BetMode.AUTO, label: 'Auto' },
   ];
   const riskLevels = [
-    { value: RiskLevel.LOW, label: 'Low' },
-    { value: RiskLevel.MEDIUM, label: 'Medium' },
-    { value: RiskLevel.HIGH, label: 'High' },
+    { value: RiskLevel.LOW, label: 'LOW' },
+    { value: RiskLevel.MEDIUM, label: 'MEDIUM' },
+    { value: RiskLevel.HIGH, label: 'HIGH' },
   ];
   const rowCounts = rowCountOptions.map((value) => ({ value, label: value.toString() }));
 </script>
@@ -207,7 +207,7 @@
   <div>
     <label for="betAmount" class="heading_text mb-2 block"> Bet Amount </label>
 
-    <div class="flex h-[36px] w-full items-center gap-2">
+    <div class="flex h-[36px] w-full items-center gap-2 ">
       <div
         class="relative flex h-full flex-1 items-center overflow-hidden rounded-[4px]"
         style={`background-image: url(${betBg}); background-size: 100% 100%; background-repeat: no-repeat;`}

@@ -53,22 +53,21 @@ export const binProbabilitiesByRowCount: Record<RowCount, number[]> = rowCountOp
  */
 export const binPayouts: Record<RowCount, Record<RiskLevel, number[]>> = {
   8: {
-    [RiskLevel.LOW]: [5.6, 2.1, 1.1, 1, 0.5, 1, 1.1, 2.1, 5.6],
-    [RiskLevel.MEDIUM]: [13, 3, 1.3, 0.7, 0.4, 0.7, 1.3, 3, 13],
-    [RiskLevel.HIGH]: [29, 4, 1.5, 0.3, 0.2, 0.3, 1.5, 4, 29],
+    [RiskLevel.LOW]: [4.0, 1.8, 1.0, 0.8, 0.4, 0.8, 1.0, 1.8, 4.0],
+    [RiskLevel.MEDIUM]: [9.0, 2.2, 1.1, 0.5, 0.3, 0.5, 1.1, 2.2, 9.0],
+    [RiskLevel.HIGH]: [18, 3.0, 1.3, 0.2, 0.1, 0.2, 1.3, 3.0, 18],
   },
   9: {
-    [RiskLevel.LOW]: [5.6, 2, 1.6, 1, 0.7, 0.7, 1, 1.6, 2, 5.6],
-    [RiskLevel.MEDIUM]: [18, 4, 1.7, 0.9, 0.5, 0.5, 0.9, 1.7, 4, 18],
-    [RiskLevel.HIGH]: [43, 7, 2, 0.6, 0.2, 0.2, 0.6, 2, 7, 43],
+    [RiskLevel.LOW]: [4.0, 1.8, 1.3, 0.9, 0.5, 0.5, 0.9, 1.3, 1.8, 4.0],
+    [RiskLevel.MEDIUM]: [12, 3.0, 1.5, 0.7, 0.4, 0.4, 0.7, 1.5, 3.0, 12],
+    [RiskLevel.HIGH]: [25, 5, 1.8, 0.4, 0.1, 0.1, 0.4, 1.8, 5, 25],
   },
   10: {
-    [RiskLevel.LOW]: [8.9, 3, 1.4, 1.1, 1, 0.5, 1, 1.1, 1.4, 3, 8.9],
-    [RiskLevel.MEDIUM]: [22, 5, 2, 1.4, 0.6, 0.4, 0.6, 1.4, 2, 5, 22],
-    [RiskLevel.HIGH]: [76, 10, 3, 0.9, 0.3, 0.2, 0.3, 0.9, 3, 10, 76],
+    [RiskLevel.LOW]: [5.5, 2.3, 1.2, 1.0, 0.8, 0.4, 0.8, 1.0, 1.2, 2.3, 5.5],
+    [RiskLevel.MEDIUM]: [14, 3.5, 1.7, 1.1, 0.5, 0.3, 0.5, 1.1, 1.7, 3.5, 14],
+    [RiskLevel.HIGH]: [45, 7, 2.5, 0.7, 0.2, 0.1, 0.2, 0.7, 2.5, 7, 45],
   },
 };
-
 export const binColor = {
   background: {
     red: { r: 255, g: 0, b: 63 }, // rgb(255, 0, 63)
