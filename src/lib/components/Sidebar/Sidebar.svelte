@@ -222,7 +222,7 @@
           type="text"
           inputmode="decimal"
           class={twMerge(
-            'bet_text relative z-10 w-full bg-transparent px-3 text-right text-[16px] leading-none transition-colors focus:outline-none disabled:opacity-50',
+            'bet_text relative z-10 w-full bg-transparent px-3 text-right text-[20px] leading-none transition-colors focus:outline-none disabled:opacity-50',
             isBetAmountNotPositive || isLocalInputExceedBalance ? 'text-red-500' : 'text-white',
           )}
         />

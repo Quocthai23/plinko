@@ -167,7 +167,7 @@
         <!-- User Badge with Avatar and Balance -->
         <div class="flex items-center gap-2">
           <div
-            class="relative flex flex-col items-end pr-[3px]"
+            class="relative flex flex-col items-end"
             style="background-image: url({nameTag}); background-size: cover; background-repeat: no-repeat; background-position: center; height: 70px; width: 220px;"
           >
             <span class="tag_name_text">{$username}</span>
