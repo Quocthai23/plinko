@@ -101,7 +101,7 @@ class PlinkoEngine {
    * expected bin payout.
    */
   private static ballFrictions: BallFrictionsByRowCount = {
-    friction: 0.6,
+    friction: 0.9,
     frictionAirByRowCount: {
       8: 0.055,
       9: 0.058,
@@ -301,7 +301,7 @@ class PlinkoEngine {
     if (Date.now() - this.lastDropTime < 100) return;
     this.lastDropTime = Date.now();
 
-    const ballOffsetRangeX = this.pinDistanceX * 0.6;
+    const ballOffsetRangeX = this.pinDistanceX * 0.4;
     const ballRadius = this.pinRadius * 1.8;
     const { friction, frictionAirByRowCount } = PlinkoEngine.ballFrictions;
 
