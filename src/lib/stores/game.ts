@@ -26,6 +26,9 @@ export const plinkoEngine = writable<PlinkoEngine | null>(null);
 
 export const isGameStarted = writable<boolean>(false);
 
+// New store to track user interaction globally
+export const hasInteracted = writable<boolean>(false);
+
 export const betAmount = writable<number>(1);
 
 export const betAmountOfExistingBalls = writable<BetAmountOfExistingBalls>({});

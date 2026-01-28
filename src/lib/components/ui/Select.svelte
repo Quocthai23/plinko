@@ -51,15 +51,19 @@
   </button>
 
   {#if isOpen}
-    <div
-      class="absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-md border border-amber-900 bg-[#78350f] shadow-lg"
-    >
+<div
+  class="absolute left-0 right-0 top-full mt-1
+         max-h-60 overflow-y-auto
+         rounded-md
+         z-20
+         border border-amber-900
+         bg-[#78350f]"
+>
       {#each items as item}
         <button
           type="button"
-          class="select_text block w-full px-4 py-2 text-center transition-colors hover:bg-[#92400e]"
+          class={`select_text block w-full px-4 py-2 text-center transition-colors hover:bg-[#92400e] ${item.value === value && "bg-[#b45309]"}`}
           class:!text-white={item.value !== value}
-          class:bg-[#b45309]={item.value === value}
           class:!text-yellow-300={item.value === value}
           onclick={() => select(item.value)}
         >

@@ -10,6 +10,7 @@
     rowCount,
     betMode,
     autoBetInterval,
+    hasInteracted, // Added import
   } from '$lib/stores/game';
   import { isSoundEnabled } from '$lib/stores/settings';
   import { BetMode, RiskLevel } from '$lib/types';
@@ -66,14 +67,16 @@
   };
 
   /**
-   * When `betMode` is `AUTO`, the number of bets to be placed. Zero means infinite bets.
+   * When `betMode` is `AUTO`, the number of bets to be placed.
+   * Zero means infinite bets.
    */
   let autoBetInput = $state(0);
 
   /**
    * Number of auto bets remaining when `betMode` is `AUTO`.
    *
-   * - `number`: Finite count of how many bets left. It decrements from `autoBetInput` to 0.
+   * - `number`: Finite count of how many bets left.
+   * It decrements from `autoBetInput` to 0.
    * - `null`: For infinite bets (i.e. `autoBetInput` is 0).
    */
   let autoBetsLeft: number | null = $state(null);
@@ -81,6 +84,7 @@
   // --- LOCAL STATE & UX HANDLING ---
 
   let localBetInput = $state($betAmount.toString());
+
   $effect(() => {
     if (
       Math.abs(parseFloat(localBetInput) - $betAmount) > 0.001 &&
@@ -100,8 +104,10 @@
 
   const handleInput: FormEventHandler<HTMLInputElement> = (e) => {
     let val = e.currentTarget.value;
+    // Replace comma with dot for decimals
     val = val.replace(/,/g, '.');
 
+    // Remove non-numeric characters except dot
     val = val.replace(/[^0-9.]/g, '');
 
     const parts = val.split('.');
@@ -115,7 +121,6 @@
 
   const commitBetAmount = () => {
     let parsedValue = parseFloat(localBetInput);
-
     if (isNaN(parsedValue) || parsedValue <= 0) {
       parsedValue = 0.01;
     } else if (parsedValue > $balance) {
@@ -187,6 +192,8 @@
 
   function handleManualBet() {
     playBetSound();
+    // Update global interaction state to hide the tutorial text
+    $hasInteracted = true;
     $plinkoEngine?.dropBall();
   }
 
@@ -194,16 +201,17 @@
     { value: BetMode.MANUAL, label: 'Manual' },
     { value: BetMode.AUTO, label: 'Auto' },
   ];
+
   const riskLevels = [
     { value: RiskLevel.LOW, label: 'LOW' },
     { value: RiskLevel.MEDIUM, label: 'MEDIUM' },
     { value: RiskLevel.HIGH, label: 'HIGH' },
   ];
+
   const rowCounts = rowCountOptions.map((value) => ({ value, label: value.toString() }));
 </script>
 
 <div class="flex w-full flex-col gap-3">
-  <!-- Bet Amount Section with wooden style -->
   <div>
     <label for="betAmount" class="heading_text mb-2 block"> Bet Amount </label>
 
@@ -271,7 +279,6 @@
     </div>
   </div>
 
-  <!-- Risk, Rows, and # Bets in a grid -->
   <div class={twMerge('grid gap-3', $betMode === BetMode.AUTO ? 'grid-cols-3' : 'grid-cols-2')}>
     <div>
       <label for="riskLevel" class="heading_text mb-1 block">Risk</label>
@@ -341,9 +348,7 @@
     {/if}
   </div>
 
-  <!-- START Button and Tasks Heart on same row -->
   <div class="flex items-center justify-around" style="padding: 0 20px">
-    <!-- Tasks Heart Button -->
     <button
       onclick={() => {
         playClickSound(); // Added click sound here

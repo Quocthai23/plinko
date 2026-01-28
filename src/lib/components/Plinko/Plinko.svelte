@@ -6,6 +6,7 @@
     balance,
     autoBetInterval,
     isGameStarted,
+    hasInteracted, // Added import
   } from '$lib/stores/game';
   import { isSoundEnabled } from '$lib/stores/settings';
   import { BetMode } from '$lib/types';
@@ -27,16 +28,19 @@
 
   const { WIDTH, HEIGHT } = PlinkoEngine;
   let intervalID: number;
-  let hasInteracted = $state(false);
+  
+  // Removed local state: let hasInteracted = $state(false);
+
   let isBetExceedBalance = $derived($betAmount > $balance);
   let isBetAmountNotPositive = $derived($betAmount <= 0);
 
   // --- AUDIO ---
   let betSound: HTMLAudioElement | null = null;
+
   onMount(() => {
     betSound = new Audio(betSoundSrc);
     betSound.load();
-  }); 
+  });
 
   const playBetSound = () => {
     if ($isSoundEnabled && betSound && $isGameStarted) {
@@ -59,7 +63,6 @@
 
   function handleBetClick() {
     if (!$isGameStarted) return;
-
     if ($betAmount > $balance) {
       return;
     }
@@ -69,7 +72,8 @@
     }
 
     playBetSound();
-    hasInteracted = true;
+    // Update global store
+    $hasInteracted = true;
     $plinkoEngine?.dropBall();
   }
 
@@ -82,7 +86,8 @@
     }
 
     playBetSound();
-    hasInteracted = true;
+    // Update global store
+    $hasInteracted = true;
     intervalID = window.setInterval(() => {
       handleBetClick();
     }, 200);
@@ -158,7 +163,7 @@
             </div>
           {/if}
 
-          {#if $betMode === BetMode.MANUAL && !hasInteracted && $isGameStarted}
+          {#if $betMode === BetMode.MANUAL && !$hasInteracted && $isGameStarted}
             <div
               class="pointer-events-none absolute top-24 left-1/2 z-10 -translate-x-1/2 animate-bounce"
             >
@@ -198,6 +203,7 @@
   </div>
 
   <div class="mx-auto" style:max-width={`${WIDTH}px`}>
-    <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
+    <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;"
+    />
   </div>
 </div>

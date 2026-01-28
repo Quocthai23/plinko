@@ -293,8 +293,8 @@ class PlinkoEngine {
     // SECURITY FIX: Check balance directly from source of truth before processing
     // This prevents race conditions where UI might allow a bet but balance is insufficient
     const currentBalance = get(balance);
-    if (currentBalance < this.betAmount) {
-      console.warn('Insufficient balance to drop ball');
+    if (this.betAmount <= 0 || currentBalance < this.betAmount) {
+      console.warn('Insufficient balance or invalid bet to drop ball');
       return;
     }
 

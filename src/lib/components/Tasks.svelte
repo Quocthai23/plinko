@@ -122,16 +122,16 @@
   }
 </script>
 
-<div class="relative" style="padding: 0px 10px">
+<div class="relative w-full max-w-full overflow-hidden" style="padding: 0px 10px">
   <div
-    class="flex"
+    class="flex w-full"
     style={`background-image: url(${taskBg}); background-size: cover; background-position: center;`}
   >
-    <div>
+    <div class="flex-shrink-0">
       <img src={taskSideBorder} alt="" class="pointer-events-none h-full w-auto" />
     </div>
 
-    <div class="relative flex-1">
+    <div class="relative flex-1 min-w-0">
       <img src={taskTopBorder} alt="" class="pointer-events-none w-full" />
       <div class="relative flex-1 space-y-2" style="padding: 15px 7px;">
         {#each tasks as task}
@@ -195,12 +195,12 @@
         class="pointer-events-none h-full w-auto"
         style="transform: scaleX(-1);"
       />
-      <div style="position: absolute; top: 25px; right: -5px; transform: translateY(-50%);">
+      <div style="position: absolute; top: 25px; right: 20px; transform: translate(50%,-50%); z-index:10;">
         <button
           onclick={() => {
             $isTaskListOpen = false;
           }}
-          class="flex size-12 items-center justify-center active:scale-95"
+          class="flex size-10 items-center justify-center active:scale-95"
           style={`background-image: url(${multiplyIcon}); background-size: cover; background-position: center; border: none;`}
           aria-label="Side Border Button"
         >
