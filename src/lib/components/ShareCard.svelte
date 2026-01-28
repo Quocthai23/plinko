@@ -32,7 +32,7 @@
 <div class="share-card relative" style="padding: 0px 10px">
   <!-- Background pattern -->
   <div class="flex">
-    <div class="relative flex-shrink-0">
+    <div class="relative z-20 flex-shrink-0">
       <img src={snapshotSideBorder} alt="" class="pointer-events-none h-full w-auto" />
       <div style="position: absolute; top: 5px; right: -3px; transform: translateY(-50%);">
         <button
@@ -46,7 +46,7 @@
       <div style="position: absolute; top: 55px; right: -3px; transform: translateY(-50%);">
         <button
           onclick={onShare}
-          class="flex size-11 items-center justify-center active:scale-95"
+          class="flex size-11 z-20 items-center justify-center active:scale-95"
           style={`background-image: url(${shareIcon}); background-size: cover; background-position: center; border: none;`}
           aria-label="Share Snapshot"
         >
@@ -55,8 +55,8 @@
     </div>
 
     <div
-      class="relative z-10 flex flex-1 flex-col"
-      style={`background-image: url(${snapshotBg}); background-size: cover; background-position: center;`}
+      class="relative z-10 flex flex-col"
+      style={`background-image: url(${snapshotBg}); background-size: 100% 100%;background-repeat: no-repeat ;background-position: center;`}
     >
       <div class="relative">
         <img src={snapshotBottomBar} alt="Snapshot Top Bar" class="w-auto" />
@@ -146,11 +146,11 @@
         class="pointer-events-none h-full w-auto"
         style="transform: scaleX(-1);"
       />
-      <div style="position: absolute; top: 5px; right: 4px; transform: translateY(-50%);">
+      <div style="position: absolute; top: 5px; right: 1px; transform: translateY(-50%); z-index: 20;">
         <button
           onclick={onClose}
-          class="flex size-11 items-center justify-center active:scale-95"
-          style={`background-image: url(${multiplyIcon}); z-[999]; background-size: cover; background-position: center; border: none;`}
+          class="flex size-11 items-center z-20 justify-center active:scale-95"
+          style={`background-image: url(${multiplyIcon}); background-size: cover; background-position: center; border: none;`}
           aria-label="Close Snapshot"
         >
         </button>

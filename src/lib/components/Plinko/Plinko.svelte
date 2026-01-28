@@ -109,7 +109,7 @@
       src={stripBorder}
       alt=""
       class="pointer-events-none w-full"
-      style="position: relative; top: 2px;"
+      style="position: relative; top: 0px;"
     />
   </div>
 

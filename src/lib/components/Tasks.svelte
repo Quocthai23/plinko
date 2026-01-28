@@ -200,7 +200,7 @@
           onclick={() => {
             $isTaskListOpen = false;
           }}
-          class="flex size-13 items-center justify-center active:scale-95"
+          class="flex size-12 items-center justify-center active:scale-95"
           style={`background-image: url(${multiplyIcon}); background-size: cover; background-position: center; border: none;`}
           aria-label="Side Border Button"
         >
