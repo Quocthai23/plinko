@@ -203,6 +203,7 @@ class PlinkoEngine {
       bodies.forEach((body) => {
         if (body.collisionFilter.category === PlinkoEngine.BALL_CATEGORY) {
           const { x, y } = body.position;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const r = (body as any).circleRadius;
           const gradient = ctx.createRadialGradient(x, y - r * 0.6, r * 0.1, x, y, r);
 
@@ -371,7 +372,7 @@ class PlinkoEngine {
    * Called when a ball hits the invisible sensor at the bottom.
    */
   private handleBallEnterBin(ball: Matter.Body) {
-    const binIndex = this.pinsLastRowXCoords.findLastIndex((pinX) => pinX < ball.position.x);
+    const binIndex = this.pinsLastRowXCoords.findLastIndex((pinX) => pinX <= ball.position.x);
     if (binIndex !== -1 && binIndex < this.pinsLastRowXCoords.length - 1) {
       const betAmount = get(betAmountOfExistingBalls)[ball.id] ?? 0;
       const multiplier = binPayouts[this.rowCount][this.riskLevel][binIndex];

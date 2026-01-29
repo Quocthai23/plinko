@@ -81,7 +81,7 @@
     if (!$isGameStarted) return;
     event.preventDefault();
 
-    if ($betAmount > $balance || isBetAmountNotPositive) {
+    if ($betAmount > $balance|| isBetAmountNotPositive) {
       return;
     }
 

@@ -69,6 +69,8 @@
 
   let completeTaskTimeoutId: NodeJS.Timeout | null = null;
 
+  let isVerifying = $derived(tasks.some((t) => t.verifying));
+
   const loadCompletedTasks = () => {
     const stored = localStorage.getItem('plinko_completed_tasks');
     if (stored) {
@@ -97,11 +99,10 @@
       task.verifying = true;
       // Mark as completed after a short delay
       completeTaskTimeoutId = setTimeout(() => {
-        tasks = tasks.map((t) => (t.id === task.id ? { ...t, completed: true } : t));
+        tasks = tasks.map((t) => (t.id === task.id ? { ...t, completed: true, verifying: false } : t));
         $balance += task.reward;
         saveCompletedTask(task.id);
-        task.verifying = false;
-      }, 15000); // 15 seconds delay
+      }, 5000); // 5 seconds delay
     }
   };
 
@@ -121,6 +122,18 @@
     loadCompletedTasks();
   }
 </script>
+
+{#if isVerifying}
+  <button
+    class="fixed inset-0 z-[9999] cursor-wait bg-transparent border-none w-full h-full outline-none"
+    onclick={(e) => {
+      e.stopPropagation();
+      e.preventDefault();
+    }}
+    aria-label="Verifying..."
+    tabindex="-1"
+  ></button>
+{/if}
 
 <div class="relative w-full max-w-full overflow-hidden" style="padding: 0px 10px">
   <div
@@ -198,9 +211,11 @@
       <div style="position: absolute; top: 25px; right: 20px; transform: translate(50%,-50%); z-index:10;">
         <button
           onclick={() => {
-            $isTaskListOpen = false;
+            if (!isVerifying) {
+              $isTaskListOpen = false;
+            }
           }}
-          class="flex size-10 items-center justify-center active:scale-95"
+          class={`flex size-10 items-center justify-center active:scale-95 ${isVerifying ? 'opacity-50 cursor-not-allowed' : ''}`}
           style={`background-image: url(${multiplyIcon}); background-size: cover; background-position: center; border: none;`}
           aria-label="Side Border Button"
         >

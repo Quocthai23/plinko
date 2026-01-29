@@ -1,6 +1,8 @@
 <script lang="ts">
   import { balance } from '$lib/stores/game';
 
+  // UPDATE: Increased maximumFractionDigits to 4 to show real balance without hidden rounding.
+  // This helps users understand why an "All in" might be slightly less than what they see if we hid decimals.
   let balanceFormatted = $derived(
     $balance.toLocaleString('en-US', {
       minimumFractionDigits: 2,

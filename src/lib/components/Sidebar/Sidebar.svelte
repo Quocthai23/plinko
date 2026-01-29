@@ -10,7 +10,7 @@
     rowCount,
     betMode,
     autoBetInterval,
-    hasInteracted, // Added import
+    hasInteracted,
   } from '$lib/stores/game';
   import { isSoundEnabled } from '$lib/stores/settings';
   import { BetMode, RiskLevel } from '$lib/types';
@@ -86,6 +86,7 @@
   let localBetInput = $state($betAmount.toString());
 
   $effect(() => {
+    // Sync local input with global store if changed externally (but not while typing)
     if (
       Math.abs(parseFloat(localBetInput) - $betAmount) > 0.001 &&
       document.activeElement?.id !== 'betAmount'
@@ -94,8 +95,13 @@
     }
   });
 
-  let isLocalInputExceedBalance = $derived(parseFloat(localBetInput) > $balance);
-  let isBetAmountNotPositive = $derived($betAmount <= 0);
+  // Check if bet amount is less than 0.1
+  let isBetAmountTooLow = $derived($betAmount < 0.1);
+
+  // Check valid balance logic:
+  // We compare strictly to ensure user can't bet more than they have.
+  // Using a tiny epsilon for float safety.
+  let isLocalInputExceedBalance = $derived(parseFloat(localBetInput) > $balance + 0.0001);
 
   let isAutoBetInputNotPositive = $derived(autoBetInput < 0);
   let hasOutstandingBalls = $derived(Object.keys($betAmountOfExistingBalls).length > 0);
@@ -115,19 +121,42 @@
       val = parts[0] + '.' + parts.slice(1).join('');
     }
 
+    // UPDATE: Enforce max 1 decimal place directly in input
+    if (val.includes('.')) {
+      const [integer, decimal] = val.split('.');
+      if (decimal && decimal.length > 1) {
+        val = `${integer}.${decimal.slice(0, 1)}`;
+      }
+    }
+
+    if (val.length > 16) {
+      val = val.slice(0, 16);
+    }
+
     localBetInput = val;
     e.currentTarget.value = val;
   };
 
   const commitBetAmount = () => {
     let parsedValue = parseFloat(localBetInput);
-    if (isNaN(parsedValue) || parsedValue <= 0) {
-      parsedValue = 0.01;
-    } else if (parsedValue > $balance) {
-      parsedValue = $balance;
+    
+    // UPDATE: Set minimum limit to 0.1
+    if (isNaN(parsedValue) || parsedValue < 0.1) {
+      parsedValue = 0.1;
     }
 
-    $betAmount = parseFloat(parsedValue.toFixed(2));
+    // UPDATE: Logic to handle All-In safely with 1 decimal precision
+    // We floor the balance to 1 decimal place to ensure the bet is valid
+    const maxSafeBet = Math.floor($balance * 10) / 10;
+
+    if (parsedValue >= $balance) {
+      $betAmount = maxSafeBet;
+    } else {
+      // Standard floor rounding to 1 decimal for manual input
+      $betAmount = Math.floor(parsedValue * 10) / 10;
+    }
+    
+    // Update local input string to match the finalized bet amount
     localBetInput = $betAmount.toString();
   };
 
@@ -139,6 +168,7 @@
   }
 
   function autoBetDropBall() {
+    // Re-check balance before drop
     if ($betAmount > $balance) {
       resetAutoBetInterval();
       return;
@@ -229,9 +259,10 @@
           disabled={$autoBetInterval !== null}
           type="text"
           inputmode="decimal"
+          maxlength="16" 
           class={twMerge(
             'bet_text relative z-10 w-full bg-transparent px-3 text-right text-[20px] leading-none transition-colors focus:outline-none disabled:opacity-50',
-            isBetAmountNotPositive || isLocalInputExceedBalance ? 'text-red-500' : 'text-white',
+            isBetAmountTooLow || isLocalInputExceedBalance ? 'text-red-500' : 'text-white',
           )}
         />
       </div>
@@ -241,7 +272,11 @@
         disabled={$autoBetInterval !== null}
         onclick={() => {
           playClickSound();
-          $betAmount = parseFloat(($betAmount / 2).toFixed(2));
+          // UPDATE: Half logic - CEILING to 1 decimal place
+          // Ex: 100.5 / 2 = 50.25 -> *10=502.5 -> Ceil=503 -> /10 = 50.3
+          const halved = Math.ceil(($betAmount / 2) * 10) / 10;
+          $betAmount = halved < 0.1 ? 0.1 : halved;
+          localBetInput = $betAmount.toString();
         }}
         class="flex h-full w-[38px] shrink-0 items-center justify-center bg-cover bg-center bg-no-repeat active:not-disabled:scale-95 disabled:opacity-50"
         style={`background-image: url(${halfNormalBg});`}
@@ -258,7 +293,18 @@
         onclick={() => {
           playClickSound();
           const doubled = $betAmount * 2;
-          $betAmount = doubled > $balance ? $balance : parseFloat(doubled.toFixed(2));
+          
+          // UPDATE: Double logic - Limit to FLOORED balance (1 decimal)
+          // Max allowed is balance floored to 1 decimal place
+          const maxAllowed = Math.floor($balance * 10) / 10;
+
+          if (doubled > maxAllowed) {
+            $betAmount = maxAllowed;
+          } else {
+            // Floor the doubled amount to 1 decimal just to be safe
+            $betAmount = Math.floor(doubled * 10) / 10;
+          }
+          localBetInput = $betAmount.toString();
         }}
         class="flex h-full w-[38px] shrink-0 items-center justify-center bg-cover bg-center bg-no-repeat active:not-disabled:scale-95 disabled:opacity-50"
         style={`background-image: url(${doubleNormalBg});`}
@@ -271,8 +317,8 @@
     </div>
 
     <div class="mt-1 min-h-[16px]">
-      {#if isBetAmountNotPositive}
-        <p class="text-xs font-bold text-red-500">Must be greater than 0</p>
+      {#if isBetAmountTooLow}
+        <p class="text-xs font-bold text-red-500">Must be at least 0.1</p>
       {:else if isLocalInputExceedBalance}
         <p class="text-xs font-bold text-red-500">Insufficient balance</p>
       {/if}
@@ -309,7 +355,9 @@
               <Question class="size-3 text-amber-700" weight="bold" />
             </Popover.Trigger>
             <Popover.Content
-              class="z-30 max-w-xs rounded-lg border-2 border-amber-600 bg-gradient-to-b from-amber-800 to-amber-900 p-3 text-sm font-bold text-amber-100 shadow-xl"
+              side="top"
+              sideOffset={-2}
+              class="z-30 max-w-xs rounded-lg border-2 border-amber-600 bg-gradient-to-b p-0.5 from-amber-800 to-amber-900 text-sm font-bold text-amber-100 shadow-xl"
             >
               <p>Enter '0' for unlimited bets.</p>
               <Popover.Arrow class="fill-amber-800" />
@@ -365,7 +413,7 @@
       <button
         onclick={handleAutoBetClick}
         disabled={$plinkoEngine === null ||
-          isBetAmountNotPositive ||
+          isBetAmountTooLow ||
           isLocalInputExceedBalance ||
           isAutoBetInputNotPositive}
         class="transition-transform active:not-disabled:scale-95 disabled:opacity-50"
@@ -382,7 +430,7 @@
     {:else}
       <button
         onclick={handleManualBet}
-        disabled={$plinkoEngine === null || isBetAmountNotPositive || isLocalInputExceedBalance}
+        disabled={$plinkoEngine === null || isBetAmountTooLow || isLocalInputExceedBalance}
         class="transition-transform active:not-disabled:scale-95 disabled:opacity-50"
         style="background-image: url({startButton}); background-size: contain; background-repeat: no-repeat; background-position: center; height: 63px; width: 240px;"
       >
