@@ -29,7 +29,6 @@
   import stripBorder from '$lib/assets/strip-border.png';
   import { isLeaderboardsOpen, isTaskListOpen } from '$lib/stores/layout';
   import taskBanner from '$lib/assets/task-banner.png';
-  import starBanner from '$lib/assets/star-banner.png';
   import snapshotBanner from '$lib/assets/snapshot-banner.png';
   import snapshotBottomBar from '$lib/assets/snapshot-bottom-bar.png';
 
@@ -38,6 +37,7 @@
   let snapshotImage = $state<string | null>(null);
   let showSnapshotModal = $state(false);
   let shareCardElement = $state<HTMLElement | null>(null);
+  let gameContainer = $state<HTMLElement | null>(null);
 
   // Get user's rank from leaderboard
   const getUserRank = (): number | null => {
@@ -120,7 +120,18 @@
 
   const startGame = () => {
     $isGameStarted = true;
+    setTimeout(() => {
+      gameContainer?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
   };
+
+  let wasGameActive = false;
+  $effect(() => {
+    if ($hasActiveBalls && !wasGameActive) {
+      gameContainer?.scrollIntoView({ behavior: 'smooth' });
+    }
+    wasGameActive = $hasActiveBalls;
+  });
 
   onMount(() => {
     initializeUserId();
@@ -211,10 +222,10 @@
     </header>
 
     <!-- Main Content Area -->
-    <main class="relative z-0 flex flex-1 flex-col overflow-y-auto px-3 pb-4">
+    <main class="relative z-0 flex flex-1 flex-col px-3 pb-32">
       <div class="mx-auto flex w-full max-w-md flex-col gap-3">
         <!-- Plinko Game Board -->
-        <div class="game-container overflow-hidden rounded-lg">
+        <div class="game-container overflow-hidden rounded-lg" bind:this={gameContainer}>
           <Plinko />
         </div>
 
