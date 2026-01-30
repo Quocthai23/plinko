@@ -17,8 +17,8 @@ import Matter, { type IBodyDefinition } from 'matter-js';
 import { get } from 'svelte/store';
 import { v4 as uuidv4 } from 'uuid';
 import pegBg from '$lib/assets/peg-bg.svg';
-import collisionSoundSrc from '$lib/assets/sounds/collision1.mp3';
-import winSoundSrc from '$lib/assets/sounds/win1.mp3';
+import collisionSoundSrc from '$lib/assets/sounds/collision3.mp3';
+import winSoundSrc from '$lib/assets/sounds/win2.mp3';
 
 type BallFrictionsByRowCount = {
   friction: NonNullable<IBodyDefinition['friction']>;
