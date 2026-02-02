@@ -47,7 +47,7 @@ class PlinkoEngine {
   private lastSoundTime = 0;
 
   private lastDropTime = 0;
-  private updateCounter = 0; // PERFORMANCE: Biến đếm để throttle anti-stuck
+  private updateCounter = 0;
 
   static WIDTH = 720;
   static HEIGHT = 680;
@@ -237,7 +237,7 @@ class PlinkoEngine {
     Matter.Engine.clear(this.engine);
   }
 
-  dropBall() {
+  dropBall(throttleMs = 1000) {
     const currentBalance = get(balance);
     if (this.betAmount <= 0 || currentBalance < this.betAmount) {
       return;
@@ -248,9 +248,9 @@ class PlinkoEngine {
     }
 
     // Auto bet throttling
-    if (Date.now() - this.lastDropTime < 1000) return;
+    if (Date.now() - this.lastDropTime < throttleMs) return;
     this.lastDropTime = Date.now();
-    const ballOffsetRangeX = this.pinDistanceX * 0.15; 
+    const ballOffsetRangeX = this.pinDistanceX * 0.05; 
     
     const ballRadius = this.pinRadius * 1.8;
     const { friction, frictionAirByRowCount } = PlinkoEngine.ballFrictions;

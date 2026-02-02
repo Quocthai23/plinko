@@ -74,7 +74,7 @@
     playBetSound();
     // Update global store
     $hasInteracted = true;
-    $plinkoEngine?.dropBall();
+    $plinkoEngine?.dropBall(250);
   }
 
   function handleCanvasMouseDown(event: MouseEvent) {
