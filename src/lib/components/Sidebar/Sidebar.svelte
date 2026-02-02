@@ -318,9 +318,9 @@
 
     <div class="mt-1 min-h-[16px]">
       {#if isBetAmountTooLow}
-        <p class="text-xs font-bold text-red-500">Must be at least 0.1</p>
+        <p class="text-base font-bold text-red-500" style="font-family: 'DynaPuff', cursive;">Must be at least 0.1</p>
       {:else if isLocalInputExceedBalance}
-        <p class="text-xs font-bold text-red-500">Insufficient balance</p>
+        <p class="text-base font-bold text-red-500 " style="font-family: 'DynaPuff', cursive;">Insufficient balance</p>
       {/if}
     </div>
   </div>

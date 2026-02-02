@@ -77,11 +77,12 @@
 }
 
 .bin_text {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 100%;
   letter-spacing: -0.26px;
   text-align: center;
-  color: #000000;
+  color: #7A3600;
+  -webkit-text-stroke: 0.3px #ffffff;
 }
 
 .change_mode_text {
@@ -109,6 +110,7 @@
   position: absolute;
   left: 80px;
   top: 35px;
+  font-family: 'DynaPuff', cursive;
 }
 
 .rank_number {

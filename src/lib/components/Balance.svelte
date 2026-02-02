@@ -13,10 +13,10 @@
 
 <div class="flex overflow-hidden rounded-lg border border-blue-700/30 shadow-lg shadow-blue-900/30">
   <div
-    class="flex gap-2 bg-gradient-to-r from-blue-950/80 to-blue-900/80 px-4 py-2 text-sm font-semibold text-[#A2520A] tabular-nums backdrop-blur-sm sm:text-base"
+    class="flex gap-2 bg-gradient-to-r from-blue-950/80 to-blue-900/80 px-4 py-2 text-xl font-semibold text-[#A2520A] tabular-nums backdrop-blur-sm xs:text-2xl"
   >
-    <span class="text-blue-400 select-none">$</span>
-    <span class="min-w-16 text-right">
+    <span class="text-blue-400 select-none" style="font-family: 'DynaPuff', cursive;">$</span>
+    <span class="min-w-16 text-right" style="font-family: 'DynaPuff', cursive;">
       {balanceFormatted}
     </span>
   </div>

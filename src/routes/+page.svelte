@@ -120,9 +120,9 @@
 
   const startGame = () => {
     $isGameStarted = true;
-    setTimeout(() => {
-      gameContainer?.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
+    // setTimeout(() => {
+    //   gameContainer?.scrollIntoView({ behavior: 'smooth' });
+    // }, 100);
   };
 
   let wasGameActive = false;
@@ -182,7 +182,7 @@
             style="background-image: url({nameTag}); background-size: cover; background-repeat: no-repeat; background-position: center; height: 70px; width: 220px;"
           >
             <span class="tag_name_text">{$username}</span>
-            <span class="tag_name_balance px-[14px] text-base font-black text-[#A2520A]"
+            <span class="tag_name_balance px-[16px] text-xl font-black text-[#A2520A]"
               >$ {$balance.toFixed(2)}</span
             >
           </div>
@@ -222,7 +222,7 @@
     </header>
 
     <!-- Main Content Area -->
-    <main class="relative z-0 flex flex-1 flex-col px-3 pb-32">
+    <main class="relative z-0 flex flex-1 flex-col px-3 pb-20">
       <div class="mx-auto flex w-full max-w-md flex-col gap-3">
         <!-- Plinko Game Board -->
         <div class="game-container overflow-hidden rounded-lg" bind:this={gameContainer}>
