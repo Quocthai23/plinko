@@ -47,10 +47,8 @@ class PlinkoEngine {
   private winBuffer: AudioBuffer | null = null;
   private lastSoundTime = 0;
   private lastDropTime = 0;
-
-  // --- TỐI ƯU: Quản lý bóng tập trung ---
   private activeBallMap: Map<number, number> = new Map();
-  private activeBallBodies: Matter.Body[] = []; // Cache list bóng để loop nhanh
+  private activeBallBodies: Matter.Body[] = [];
 
   static WIDTH = 720;
   static HEIGHT = 680;
@@ -139,8 +137,6 @@ class PlinkoEngine {
           this.handleBallEnterBin(bodyA);
           continue;
         }
-
-        // Tối ưu check collision category
         const isPinA = bodyA.collisionFilter.category === PlinkoEngine.PIN_CATEGORY;
         const isBallB = bodyB.collisionFilter.category === PlinkoEngine.BALL_CATEGORY;
         
@@ -155,8 +151,6 @@ class PlinkoEngine {
     let updateCounter = 0;
     Matter.Events.on(this.engine, 'beforeUpdate', () => {
       if (++updateCounter % 60 !== 0) return;
-      
-      // TỐI ƯU: Chỉ lặp qua mảng bóng, không lặp qua toàn bộ bodies (pins)
       for (let i = this.activeBallBodies.length - 1; i >= 0; i--) {
         const ball = this.activeBallBodies[i];
         if (ball.speed < 0.1) {
@@ -195,8 +189,6 @@ class PlinkoEngine {
   public dropBall(throttleMs = 1000) {
     const currentBalance = get(balance);
     if (this.betAmount <= 0 || currentBalance < this.betAmount) return;
-    
-    // TỐI ƯU: Check số lượng bóng qua Map.size (O(1)) thay vì lặp world.bodies
     if (this.activeBallMap.size >= PlinkoEngine.MAX_BALLS) return;
 
     const now = Date.now();
@@ -224,7 +216,7 @@ class PlinkoEngine {
 
     Matter.Composite.add(this.engine.world, ball);
     this.activeBallMap.set(ball.id, this.betAmount);
-    this.activeBallBodies.push(ball); // Thêm vào cache
+    this.activeBallBodies.push(ball);
     balance.set(currentBalance - this.betAmount);
   }
 
@@ -304,8 +296,6 @@ class PlinkoEngine {
       if (uId && uName) updateWalletProfit(uId, uName, profit);
       balance.update(b => b + payoutValue);
     }
-
-    // TỐI ƯU: Xóa bóng khỏi Cache và Map
     Matter.Composite.remove(this.engine.world, ball);
     this.activeBallMap.delete(ball.id);
     this.activeBallBodies = this.activeBallBodies.filter(b => b.id !== ball.id);
