@@ -18,7 +18,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 // Assets
 import pegBg from '$lib/assets/peg-bg.svg';
-import ballBg from '$lib/assets/ball-gradient.png';
+import ballBg from '$lib/assets/ball-gradient1.png';
 import collisionSoundSrc from '$lib/assets/sounds/collision3.mp3';
 import winSoundSrc from '$lib/assets/sounds/win2.mp3';
 
