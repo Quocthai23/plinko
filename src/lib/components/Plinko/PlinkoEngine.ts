@@ -17,6 +17,7 @@ import Matter, { type IBodyDefinition } from 'matter-js';
 import { get } from 'svelte/store';
 import { v4 as uuidv4 } from 'uuid';
 import pegBg from '$lib/assets/peg-bg.svg';
+import ballBg from '$lib/assets/ball-gradient.png';
 import collisionSoundSrc from '$lib/assets/sounds/collision3.mp3';
 import winSoundSrc from '$lib/assets/sounds/win2.mp3';
 
@@ -65,9 +66,9 @@ class PlinkoEngine {
   private static ballFrictions: BallFrictionsByRowCount = {
     friction: 0.9,
     frictionAirByRowCount: {
-      8: 0.06, 
-      9: 0.065,
-      10: 0.07,
+      8: 0.08, 
+      9: 0.09,
+      10: 0.10,
     },
   };
 
@@ -75,6 +76,7 @@ class PlinkoEngine {
     this.canvas = canvas;
 
     if (typeof window !== 'undefined') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       this.loadSound(collisionSoundSrc).then((buffer) => (this.collisionBuffer = buffer));
       this.loadSound(winSoundSrc).then((buffer) => (this.winBuffer = buffer));
@@ -95,7 +97,7 @@ class PlinkoEngine {
       constraintIterations: 2,
     });
 
-    this.engine.gravity.y = 2.8; // Was 2.8
+    this.engine.gravity.y = 2.8; 
 
     this.render = Matter.Render.create({
       engine: this.engine,
@@ -125,41 +127,10 @@ class PlinkoEngine {
     );
     Matter.Composite.add(this.engine.world, [this.sensor]);
 
-    // --- CUSTOM BALL RENDER (After Render) ---
-    Matter.Events.on(this.render, 'afterRender', () => {
-      const ctx = this.render.context;
-      const bodies = Matter.Composite.allBodies(this.engine.world);
-
-      bodies.forEach((body) => {
-        if (body.collisionFilter.category === PlinkoEngine.BALL_CATEGORY) {
-          const { x, y } = body.position;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const r = (body as any).circleRadius;
-          const gradient = ctx.createRadialGradient(x, y - r * 0.6, 0, x, y, r);
-
-          gradient.addColorStop(0, '#FFFFFF');
-          gradient.addColorStop(0.3, '#4FC3F7');
-          gradient.addColorStop(0.6, '#2196F3');
-          gradient.addColorStop(1, '#0D47A1');
-
-          ctx.beginPath();
-          ctx.fillStyle = gradient;
-          ctx.arc(x, y, r, 0, 2 * Math.PI);
-          ctx.fill();
-
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = '#2196F3';
-          ctx.stroke();
-          ctx.closePath();
-        }
-      });
-    });
-
-    // OPTIMIZED ANTI-STUCK MECHANISM
+    // ANTI-STUCK MECHANISM
     Matter.Events.on(this.engine, 'beforeUpdate', () => {
       this.updateCounter++;
       if (this.updateCounter % 60 !== 0) return;
-
       const bodies = Matter.Composite.allBodies(this.engine.world);
       bodies.forEach((body) => {
         if (body.collisionFilter.category === PlinkoEngine.BALL_CATEGORY) {
@@ -250,11 +221,10 @@ class PlinkoEngine {
     // Auto bet throttling
     if (Date.now() - this.lastDropTime < throttleMs) return;
     this.lastDropTime = Date.now();
-    const ballOffsetRangeX = this.pinDistanceX * 0.05; 
+    const ballOffsetRangeX = this.pinDistanceX *0.5; 
     
     const ballRadius = this.pinRadius * 1.8;
     const { friction, frictionAirByRowCount } = PlinkoEngine.ballFrictions;
-
     const ball = Matter.Bodies.circle(
       getRandomBetween(
         this.canvas.width / 2 - ballOffsetRangeX,
@@ -263,7 +233,7 @@ class PlinkoEngine {
       -20,
       ballRadius,
       {
-        restitution: 0.5, 
+        restitution: 0.8, 
         friction,
         density: 0.001, 
         frictionAir: frictionAirByRowCount[this.rowCount],
@@ -272,7 +242,11 @@ class PlinkoEngine {
           mask: PlinkoEngine.PIN_CATEGORY,
         },
         render: {
-          visible: false,
+          sprite: {
+            texture: ballBg,
+            xScale: 0.05,
+            yScale: 0.05,
+          }
         },
       },
     );
@@ -325,9 +299,8 @@ class PlinkoEngine {
         },
       ]);
       
-      // ... (Update history store logic)
       totalProfitHistory.update((history) => {
-          const lastTotalProfit = history.slice(-1)[0] || 0; // Fix potential undefined
+          const lastTotalProfit = history.slice(-1)[0] || 0; 
           return [...history, lastTotalProfit + profit];
       });
 
@@ -389,7 +362,6 @@ class PlinkoEngine {
       firstPinX - this.pinsLastRowXCoords[0],
       this.canvas.height - PADDING_TOP - PADDING_BOTTOM,
     );
-    // Move walls out slightly to ensure balls don't get stuck on edge
     const wallOffset = 10; 
     const leftWallX = firstPinX - (firstPinX - this.pinsLastRowXCoords[0]) / 2 - this.pinDistanceX * 0.25 - wallOffset;
 
