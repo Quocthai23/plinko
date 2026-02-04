@@ -99,7 +99,9 @@
       task.verifying = true;
       // Mark as completed after a short delay
       completeTaskTimeoutId = setTimeout(() => {
-        tasks = tasks.map((t) => (t.id === task.id ? { ...t, completed: true, verifying: false } : t));
+        tasks = tasks.map((t) =>
+          t.id === task.id ? { ...t, completed: true, verifying: false } : t,
+        );
         $balance += task.reward;
         saveCompletedTask(task.id);
       }, 5000); // 5 seconds delay
@@ -125,7 +127,7 @@
 
 {#if isVerifying}
   <button
-    class="fixed inset-0 z-[9999] cursor-wait bg-transparent border-none w-full h-full outline-none"
+    class="fixed inset-0 z-[9999] h-full w-full cursor-wait border-none bg-transparent outline-none"
     onclick={(e) => {
       e.stopPropagation();
       e.preventDefault();
@@ -144,7 +146,7 @@
       <img src={taskSideBorder} alt="" class="pointer-events-none h-full w-auto" />
     </div>
 
-    <div class="relative flex-1 min-w-0">
+    <div class="relative min-w-0 flex-1">
       <img src={taskTopBorder} alt="" class="pointer-events-none w-full" />
       <div class="relative flex-1 space-y-2" style="padding: 15px 7px;">
         {#each tasks as task}
@@ -208,14 +210,16 @@
         class="pointer-events-none h-full w-auto"
         style="transform: scaleX(-1);"
       />
-      <div style="position: absolute; top: 25px; right: 20px; transform: translate(50%,-50%); z-index:10;">
+      <div
+        style="position: absolute; top: 25px; right: 20px; transform: translate(50%,-50%); z-index:10;"
+      >
         <button
           onclick={() => {
             if (!isVerifying) {
               $isTaskListOpen = false;
             }
           }}
-          class={`flex size-10 items-center justify-center active:scale-95 ${isVerifying ? 'opacity-50 cursor-not-allowed' : ''}`}
+          class={`flex size-10 items-center justify-center active:scale-95 ${isVerifying ? 'cursor-not-allowed opacity-50' : ''}`}
           style={`background-image: url(${multiplyIcon}); background-size: cover; background-position: center; border: none;`}
           aria-label="Side Border Button"
         >

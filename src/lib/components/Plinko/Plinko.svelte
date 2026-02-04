@@ -28,7 +28,7 @@
 
   const { WIDTH, HEIGHT } = PlinkoEngine;
   let intervalID: number;
-  
+
   // Removed local state: let hasInteracted = $state(false);
 
   let isBetExceedBalance = $derived($betAmount > $balance);
@@ -81,7 +81,7 @@
     if (!$isGameStarted) return;
     event.preventDefault();
 
-    if ($betAmount > $balance|| isBetAmountNotPositive) {
+    if ($betAmount > $balance || isBetAmountNotPositive) {
       return;
     }
 
@@ -203,7 +203,6 @@
   </div>
 
   <div class="mx-auto" style:max-width={`${WIDTH}px`}>
-    <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;"
-    />
+    <img src={stripBorder} alt="" class="pointer-events-none w-full" style="height: auto;" />
   </div>
 </div>

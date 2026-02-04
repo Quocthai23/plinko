@@ -42,7 +42,7 @@
     style={`background-image: url(${selectButtonBg}); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; height: 36px; line-height: 1.23; color: white; display: flex; align-items: center; justify-content: center;`}
     {...props}
   >
-    <span class="truncate w-full">{selectedLabel}</span>
+    <span class="w-full truncate">{selectedLabel}</span>
     <img
       src={caretDown}
       alt="Caret Down"
@@ -51,18 +51,18 @@
   </button>
 
   {#if isOpen}
-<div
-  class="absolute left-0 right-0 top-full mt-1
-         max-h-60 overflow-y-auto
+    <div
+      class="absolute top-full right-0 left-0 z-20
+         mt-1 max-h-60
+         overflow-y-auto
          rounded-md
-         z-20
          border border-amber-900
          bg-[#78350f]"
->
+    >
       {#each items as item}
         <button
           type="button"
-          class={`select_text block w-full px-4 py-2 text-center transition-colors hover:bg-[#92400e] ${item.value === value && "bg-[#b45309]"}`}
+          class={`select_text block w-full px-4 py-2 text-center transition-colors hover:bg-[#92400e] ${item.value === value && 'bg-[#b45309]'}`}
           class:!text-white={item.value !== value}
           class:!text-yellow-300={item.value === value}
           onclick={() => select(item.value)}

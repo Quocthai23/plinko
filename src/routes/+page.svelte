@@ -292,7 +292,7 @@
         <div class="relative select-none">
           <div class="mx-auto" style:max-width={`400px`}>
             <img
-              src={rankBanner} 
+              src={rankBanner}
               alt="FATE"
               class="pointer-events-none w-full"
               style="position: relative; top: 4px;"

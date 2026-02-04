@@ -139,7 +139,7 @@
 
   const commitBetAmount = () => {
     let parsedValue = parseFloat(localBetInput);
-    
+
     // UPDATE: Set minimum limit to 0.1
     if (isNaN(parsedValue) || parsedValue < 0.1) {
       parsedValue = 0.1;
@@ -155,7 +155,7 @@
       // Standard floor rounding to 1 decimal for manual input
       $betAmount = Math.floor(parsedValue * 10) / 10;
     }
-    
+
     // Update local input string to match the finalized bet amount
     localBetInput = $betAmount.toString();
   };
@@ -245,7 +245,7 @@
   <div>
     <label for="betAmount" class="heading_text mb-2 block"> Bet Amount </label>
 
-    <div class="flex h-[36px] w-full items-center gap-2 ">
+    <div class="flex h-[36px] w-full items-center gap-2">
       <div
         class="relative flex h-full flex-1 items-center overflow-hidden rounded-[4px]"
         style={`background-image: url(${betBg}); background-size: 100% 100%; background-repeat: no-repeat;`}
@@ -259,7 +259,7 @@
           disabled={$autoBetInterval !== null}
           type="text"
           inputmode="decimal"
-          maxlength="16" 
+          maxlength="16"
           class={twMerge(
             'bet_text relative z-10 w-full bg-transparent px-3 text-right text-[20px] leading-none transition-colors focus:outline-none disabled:opacity-50',
             isBetAmountTooLow || isLocalInputExceedBalance ? 'text-red-500' : 'text-white',
@@ -293,7 +293,7 @@
         onclick={() => {
           playClickSound();
           const doubled = $betAmount * 2;
-          
+
           // UPDATE: Double logic - Limit to FLOORED balance (1 decimal)
           // Max allowed is balance floored to 1 decimal place
           const maxAllowed = Math.floor($balance * 10) / 10;
@@ -318,9 +318,13 @@
 
     <div class="mt-1 min-h-[16px]">
       {#if isBetAmountTooLow}
-        <p class="text-base font-bold text-red-500" style="font-family: 'DynaPuff', cursive;">Must be at least 0.1</p>
+        <p class="text-base font-bold text-red-500" style="font-family: 'DynaPuff', cursive;">
+          Must be at least 0.1
+        </p>
       {:else if isLocalInputExceedBalance}
-        <p class="text-base font-bold text-red-500 " style="font-family: 'DynaPuff', cursive;">Insufficient balance</p>
+        <p class="text-base font-bold text-red-500" style="font-family: 'DynaPuff', cursive;">
+          Insufficient balance
+        </p>
       {/if}
     </div>
   </div>
@@ -357,7 +361,7 @@
             <Popover.Content
               side="top"
               sideOffset={-2}
-              class="z-30 max-w-xs rounded-lg border-2 border-amber-600 bg-gradient-to-b p-0.5 from-amber-800 to-amber-900 text-sm font-bold text-amber-100 shadow-xl"
+              class="z-30 max-w-xs rounded-lg border-2 border-amber-600 bg-gradient-to-b from-amber-800 to-amber-900 p-0.5 text-sm font-bold text-amber-100 shadow-xl"
             >
               <p>Enter '0' for unlimited bets.</p>
               <Popover.Arrow class="fill-amber-800" />

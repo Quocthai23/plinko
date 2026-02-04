@@ -46,7 +46,7 @@
       <div style="position: absolute; top: 55px; right: -3px; transform: translateY(-50%);">
         <button
           onclick={onShare}
-          class="flex size-11 z-20 items-center justify-center active:scale-95"
+          class="z-20 flex size-11 items-center justify-center active:scale-95"
           style={`background-image: url(${shareIcon}); background-size: cover; background-position: center; border: none;`}
           aria-label="Share Snapshot"
         >
@@ -146,10 +146,12 @@
         class="pointer-events-none h-full w-auto"
         style="transform: scaleX(-1);"
       />
-      <div style="position: absolute; top: 5px; right: 1px; transform: translateY(-50%); z-index: 20;">
+      <div
+        style="position: absolute; top: 5px; right: 1px; transform: translateY(-50%); z-index: 20;"
+      >
         <button
           onclick={onClose}
-          class="flex size-11 items-center z-20 justify-center active:scale-95"
+          class="z-20 flex size-11 items-center justify-center active:scale-95"
           style={`background-image: url(${multiplyIcon}); background-size: cover; background-position: center; border: none;`}
           aria-label="Close Snapshot"
         >
