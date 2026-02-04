@@ -1,48 +1,48 @@
 <div align="center">
-  <img src="./static/android-chrome-192x192.png" width="100" height="100" alt="Logo">
-  <h1>plinko-game</h1>
-  <p>A fun, free-to-play web Plinko game with username leaderboard</p>
+  <img src="./static/android-chrome-192x192.png" width="100" height="100" alt="Rekton Logo">
+  <h1>Rekton</h1>
+  <p>The ultimate physics-based Plinko experience with real-time leaderboards</p>
 </div>
 
 ## About
 
-Plinko is a classic game where you drop a ball into a multi-row pin pyramid. The ball bounces randomly as it falls until it reaches the payout bins at the bottom, determining your prize.
+**Rekton** is a modern reimagining of the classic Plinko game. Drop balls into a pyramid of pegs, watch them bounce unpredictably through a realistic physics simulation, and aim for the high-multiplier bins at the bottom.
 
-This project is built using [Svelte 5](https://svelte.dev/), [SvelteKit](https://kit.svelte.dev/), [Tailwind CSS](https://tailwindcss.com/), and [Matter.js](https://github.com/liabru/matter-js) for realistic physics simulation.
+This project is built using the latest web technologies, including [Svelte 5](https://svelte.dev/), [SvelteKit](https://kit.svelte.dev/), [Tailwind CSS](https://tailwindcss.com/), and [Matter.js](https://github.com/liabru/matter-js).
 
 ## Features
 
-- 🎮 **Interactive Gameplay** - Click or hold the canvas to drop balls in Manual mode
-- 🤖 **Auto Mode** - Set up automatic betting with customizable bet counts
-- 🏆 **Leaderboard** - Compete with other players and track top performers
-- 👤 **Custom Username** - Set your display name for the leaderboard
-- 🎯 **Risk Levels** - Choose Low, Medium, or High risk for different payout distributions
-- 📊 **Live Stats** - Real-time statistics of your game performance
-- 💰 **Free to Play** - No real money, add virtual currency anytime
-- 📱 **Responsive Design** - Works on desktop and mobile devices
+- 🎮 **Interactive Gameplay** - Click or hold the canvas to drop balls in Manual mode.
+- 🤖 **Auto Mode** - Automate your strategy with customizable bet counts.
+- 🏆 **Rekton Leaderboard** - Compete with other players and track top performers.
+- 👤 **Custom Identity** - Set your unique username for the global rankings.
+- 🎯 **Risk Control** - Choose Low, Medium, or High risk levels to chase massive multipliers.
+- 📊 **Live Stats** - View real-time statistics of your wins, losses, and total profit.
+- 💰 **Free to Play** - Purely for fun with virtual currency (no real money involved).
+- 📱 **Responsive Design** - Optimized for seamless play on both desktop and mobile.
 
 ## How to Play
 
-1. **Set Your Username** - Click the pencil icon in the sidebar to customize your display name
-2. **Add Balance** - Click the "Buy" button to add $1000 to your balance
-3. **Choose Settings**:
-   - Select Manual or Auto mode
-   - Set your bet amount
-   - Choose risk level (Low/Medium/High)
-   - Select number of rows (8-16)
-4. **Drop Balls**:
-   - **Manual Mode**: Click or hold on the Plinko board to drop balls
-   - **Auto Mode**: Click "Start Autobet" and set how many bets to place
-5. **Watch & Win** - The ball bounces through the pegs and lands in a multiplier bin
-6. **Check Leaderboard** - See your ranking based on total profit
+1. **Set Your Identity** - Click the pencil icon in the sidebar to customize your display name.
+2. **Fuel Up** - Click the "Buy" button to add $1000 in virtual credits to your balance.
+3. **Configure Strategy**:
+   - Select **Manual** or **Auto** mode.
+   - Set your **Bet Amount**.
+   - Choose your **Risk Level** (Low/Medium/High).
+   - Select the number of **Rows** (8-16) to adjust the difficulty.
+4. **Drop the Balls**:
+   - **Manual Mode**: Click or hold anywhere on the board to release balls.
+   - **Auto Mode**: Click "Start Autobet" and let Rekton handle the rest.
+5. **Watch & Win** - The ball will bounce through the pegs and land in a multiplier bin.
+6. **Climb the Ranks** - Check your position on the Leaderboard based on your total profit.
 
 ## Game Mechanics
 
-- Each ball dropped costs your bet amount
-- The ball's final position determines your payout multiplier
-- Higher risk levels offer bigger payouts but lower probability
-- More rows provide more payout bins with varied multipliers
-- Your profits contribute to your leaderboard ranking
+- **Cost**: Each dropped ball deducts the bet amount from your balance.
+- **Payout**: The final bin determines your payout multiplier (e.g., 0.2x, 10x, 1000x).
+- **Risk Levels**: Higher risk levels have wider multiplier ranges—lower lows, but significantly higher highs.
+- **Rows**: Increasing the row count adds more pins and potential outcomes, unlocking higher maximum multipliers.
+- **Ranking**: Your leaderboard status is determined by your net profit across all sessions.
 
 ## Development
 
@@ -51,10 +51,9 @@ This project is built using [Svelte 5](https://svelte.dev/), [SvelteKit](https:/
 > [!NOTE]
 > Requires Node.js 20 or later.
 
-1. Install [pnpm](https://pnpm.io/installation) version 9 or later
-2. Clone this repository
-3. Install dependencies
-
+1. Install [pnpm](https://pnpm.io/installation) version 9 or later.
+2. Clone this repository.
+3. Install dependencies:
    ```bash
    pnpm install
    ```
@@ -105,4 +104,4 @@ This project uses [Matter.js](https://github.com/liabru/matter-js) for physics s
 - **Username**: Customizable display name stored in `localStorage`
 - **Balance**: Game balance persisted in `localStorage`
 - **Leaderboard**: Tracks top 10 players by total profit across all games
-  "# plinko"
+  "# Rekton"
